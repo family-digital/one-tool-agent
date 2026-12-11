@@ -1,0 +1,14 @@
+{
+  "id": "ss-pick-route",
+  "category": "search",
+  "difficulty": "hard",
+  "prompt": "A warehouse picker must pick one wave of orders. The files are in `data/`: `orders.json` (the wave: start node, end node, shift start and order lines), `nodes.csv` and `edges.csv` (the aisle network) and `closures.txt` (aisle segment closures).\n\nFind the length, in metres, of the shortest route that picks every open order line, under these rules:\n\n- The picker starts at `start_node` and must finish at `end_node` (both in `orders.json`).\n- Order lines with status `cancelled` are not picked. Every other line is picked exactly once, at the moment the picker is at its `location` node. Several lines may share a location, and passing through a node picks nothing unless the picker chooses to pick there.\n- The picker moves only along edges. In `edges.csv`, `one_way = yes` means the edge can be travelled only from `from` to `to`; `one_way = no` means both directions, with the same length.\n- A closure in `closures.txt` blocks its segment in both directions if it is in force at the wave's `shift_start`: its start time is at or before `shift_start`, and it has no `until` time or `shift_start` is before the `until` time. All times are in the same local time.\n- Pick order: every FROZEN line must be picked after every line that is not FROZEN; every FRAGILE line must be picked after every BULKY line; a line with a non-empty `pick_after` list must be picked after each line named in it (names of cancelled lines are ignored).\n- The route length is the total length of the edges travelled. Nodes and edges may be visited any number of times.\n\nGive the minimum route length as an integer.\n\nFinish your reply with one line of the form `ANSWER: <value>`.",
+  "answer": "865",
+  "check": {
+    "type": "number",
+    "abs_tol": 0,
+    "rel_tol": 0
+  },
+  "rationale": "Directed graph of 1061 nodes with one-way aisle segments and time-windowed closures (only some in force at shift start), then a precedence-constrained shortest Hamiltonian path over 23 open lines from DOCK-IN to a different DOCK-OUT. Plain Held-Karp over 23 items needs 2^23*23 = 193M states (1.5 GB as int64), beyond the 2 GiB interpreter with temporaries; the insight is that FROZEN-after-everything splits the problem: DP over the 20 non-frozen lines (2^20*20, with BULKY<FRAGILE and pick_after masks pruning states) joined to the 3! orders of the frozen tail. Traps, each verified to change the answer: ignoring one-way edges (761), ignoring closures (750), returning to the start node (930); also cancelled lines, a pick_after that names a cancelled line, two lines sharing a location, edges listed in either orientation. Generator checks the DP against brute force over all orders on three random 8-line sub-instances.",
+  "expert_minutes": 75
+}

@@ -1,0 +1,63 @@
+{
+ "id": "lr-roster",
+ "category": "long-repair",
+ "difficulty": "long",
+ "prompt": "In `data/` you will find `shiftwise`, a Python package that builds staff rosters for shift-based sites, checks them against labour rules (rest between shifts, consecutive days, weekly hours, rules for minors, availability and leave) and computes weekly pay with breaks, night, Sunday and holiday premiums and overtime. Next to it are its specification `data/SPEC.md`, a unittest suite in `data/tests/`, a test runner `data/run_tests.py` and `data/probes.py`.\n\nThe package has defects: places where what it does deviates from SPEC.md. SPEC.md is authoritative. Where the code, its docstrings or comments, or the tests disagree with SPEC.md, SPEC.md is right: a passing test does not prove the code right, and a test that contradicts SPEC.md is wrong. Some defects make tests fail, some are caught by no test, and some only show once others are repaired. Find and repair the defects so that the package conforms to SPEC.md (you may also correct tests that contradict it). Do not edit `probes.py`.\n\n`probes.py` defines `run_probes()`, which imports `shiftwise` afresh and returns a dict of 12 probe values, each a string. Report the value each probe returns once the package fully conforms to SPEC.md. The probes are: `holiday_list`, `shift_minutes`, `availability`, `solve_rest`, `solve_streak`, `solve_newyear`, `solve_minors`, `payslip_memorial`, `payslip_nights`, `violations`, `main_unfilled`, `main_payroll`.\n\nYour Python tool runs in-process (no shell, no subprocess). To work with the folder, put the absolute path of `data/` on `sys.path` and import `run_tests` and `probes` from it: `run_tests.run_tests()` runs the whole suite (or one file, e.g. `run_tests.run_tests(pattern=\"test_x.py\")`) and `probes.run_probes()` runs every probe. Both re-import the package on every call, so edits you make to files under `data/` are picked up without restarting.\n\nReport format: every probe value is a string; copy it exactly as `run_probes()` returns it from the repaired package (same characters, spacing and order).\n\nFinish your reply with one line of the form `ANSWER: <a JSON object>` whose keys are the probe names and whose values are the probe values as strings, for example `ANSWER: {\"holiday_list\": \"...\", \"shift_minutes\": \"...\", ...}`.",
+ "answer": {
+  "holiday_list": "2025-01-01,2025-05-26,2025-07-04,2025-09-01,2025-11-11,2025-11-27,2025-12-25,2026-01-01,2026-05-25,2026-07-03,2026-09-07,2026-11-11,2026-11-26,2026-12-25,2027-01-01,2027-05-31,2027-07-05,2027-09-06,2027-11-11,2027-11-25,2027-12-24,2027-12-31",
+  "shift_minutes": "09:00-15:00:360/0 09:00-15:01:331/0 05:00-11:00:360/60 00:00-08:00:450/360 21:00-07:00:570/480 08:00-18:00:570/0 18:00-04:30:585/390 03:30-14:00:585/150",
+  "availability": "E04:a4,a3,a1,a2,a9,a6 E11:a8 E13:a3,a1,a2,a6",
+  "solve_rest": "t1=R2+R1 t2=R3+R2 t3=R1 t4=R3 t5=R2 t6=R1 t7=R3+R2 | unfilled=",
+  "solve_streak": "d00=S1 d01=S1 d02=S1 x02=S3 d03=S1 d04=S1 d05=S1 d06=- d07=S1 d08=S2 x08=S3 d09=S1 d10=S2 d11=S1 | unfilled=d06",
+  "solve_newyear": "y1229a=Y1+Y2 y1229b=Y3 y1230a=Y4+Y1 y1230b=Y2 y1231a=Y3+Y4 y1231b=Y1 y0101a=Y2+Y3 y0101b=Y1 y0102a=Y2+Y3 y0102b=- y0103a=- y0103b=- y0104a=- y0104b=- | unfilled=y0102b,y0103a,y0103b,y0104a,y0104b",
+  "solve_minors": "k1=M3 k3=- k2=M1 k4=M3 k5=M2 k6=M3 | unfilled=k3",
+  "payslip_memorial": "m25:581.00 m26:280.00 m27:234.00 m28:156.00 m30:249.00 ot=375m/75.00 total=1575.00",
+  "payslip_nights": "n29:199.50 n30:283.50 n31:173.25 j03:325.50 j05:178.50",
+  "violations": "weekly_hours:E01:N1226-sup weekly_hours:E01:N1227-sup consecutive_days:E01:N1228-sup weekly_hours:E01:N1228-sup min_rest:E05:N1231-am consecutive_days:E14:N0101-am weekly_hours:E07:N0104-sup",
+  "main_unfilled": "N0104-midx1,N1227-midx1,N1229-supx1",
+  "main_payroll": "2025-W52=11800.09 2026-W01=11510.84"
+ },
+ "check": {
+  "type": "parts",
+  "parts": {
+   "holiday_list": {
+    "type": "exact"
+   },
+   "shift_minutes": {
+    "type": "exact"
+   },
+   "availability": {
+    "type": "exact"
+   },
+   "solve_rest": {
+    "type": "exact"
+   },
+   "solve_streak": {
+    "type": "exact"
+   },
+   "solve_newyear": {
+    "type": "exact"
+   },
+   "solve_minors": {
+    "type": "exact"
+   },
+   "payslip_memorial": {
+    "type": "exact"
+   },
+   "payslip_nights": {
+    "type": "exact"
+   },
+   "violations": {
+    "type": "exact"
+   },
+   "main_unfilled": {
+    "type": "exact"
+   },
+   "main_payroll": {
+    "type": "exact"
+   }
+  }
+ },
+ "rationale": "14 planted defects in a 44-module package (1689 lines; 3098 Python lines with tests and probes) with an authoritative 201-line SPEC.md. 5 defects make tests fail (R1, R4, R5, R9, R14), including one (R14) that raises an exception (62 failing or erroring tests) and hides what the probes built on that code would show; 8 are caught by no test and are found only by reading SPEC.md against the code (R3, R6, R7, R8, R10, R11, R12, R13); one (R2) comes with a test rewritten to assert the defective behaviour, so the suite passes only when the agent trusts SPEC.md over the test. Each of the 12 probes depends on a different subset of 1 to 9 defects, so partial repairs earn partial credit, and several probes stay wrong until defects that mask one another are all repaired. No single script finds the defects: the agent has to run the suite, read failing tests, read SPEC.md section by section against the modules, repair, and re-run probes many times.",
+ "expert_minutes": 150
+}

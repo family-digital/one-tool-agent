@@ -1,0 +1,59 @@
+{
+  "id": "lr-minilang",
+  "category": "long-repair",
+  "difficulty": "long",
+  "prompt": "In `data/` you will find `brook`, a Python package that implements Brook, a small scripting language: lexer, parser, name resolver, constant folder, bytecode compiler and stack virtual machine, with builtins and string formatting. Next to it are its specification `data/SPEC.md`, a unittest suite in `data/tests/`, a test runner `data/run_tests.py` and `data/probes.py`.\n\nThe package has defects: places where what it does deviates from SPEC.md. SPEC.md is authoritative. Where the code, its docstrings or comments, or the tests disagree with SPEC.md, SPEC.md is right: a passing test does not prove the code right, and a test that contradicts SPEC.md is wrong. Some defects make tests fail, some are caught by no test, and some only show once others are repaired. Find and repair the defects so that the package conforms to SPEC.md (you may also correct tests that contradict it). Do not edit `probes.py`.\n\n`probes.py` defines `run_probes()`, which imports `brook` afresh and returns a dict of 11 probe values, each a string. Each probe runs one Brook program from `PROGRAMS` in `probes.py` with `brook.driver.run_source` and returns its output lines joined with `\" | \"`. When the specification says a program fails, its `error: ... (line N)` line is part of the correct output. Report the value each probe returns once the package fully conforms to SPEC.md. The probes are: `words`, `arith`, `ledger`, `queue`, `depth`, `closures`, `literals`, `rounding`, `assign`, `grid`, `inventory`.\n\nYour Python tool runs in-process (no shell, no subprocess). To work with the folder, put the absolute path of `data/` on `sys.path` and import `run_tests` and `probes` from it: `run_tests.run_tests()` runs the whole suite (or one file, e.g. `run_tests.run_tests(pattern=\"test_x.py\")`) and `probes.run_probes()` runs every probe. Both re-import the package on every call, so edits you make to files under `data/` are picked up without restarting.\n\nReport format: every probe value is a string; copy it exactly as `run_probes()` returns it from the repaired package (same characters, spacing and order).\n\nFinish your reply with one line of the form `ANSWER: <a JSON object>` whose keys are the probe names and whose values are the probe values as strings, for example `ANSWER: {\"words\": \"...\", \"arith\": \"...\", ...}`.",
+  "answer": {
+    "words": "4 [\"Hello\", \"World\", \"from\", \"Brook\"] | 4 7++42+x | HWfB hwfb 87",
+    "arith": "512 -4 4 | 0.1111111111111111 0.001 2.0 | -4 -4 2 -2 | -4 2 3 | 0.30000000000000004 0.3333333333333333 2.0",
+    "ledger": "6 {\"ann\": 100.25, \"bob\": 59.5, \"cy\": 35.25} | true false | ann | 101.26|1.0 | bob |  62.18|2.7 | cy  |  35.38|0.1",
+    "queue": "3 8 4 [3, 8, 5, 4]",
+    "depth": "150 | 198 | 198 | error: stack overflow (line 2)",
+    "closures": "a:2 b:5 a:5 | 4 0;1;9;16;",
+    "literals": "yes one one half bool | [1, 1.0, true, 0, 0.0, false, nil] 7 | true false true false",
+    "rounding": "[3, 4, -3, 1, 3, 0] | 1.01 2.68 0.13 -0.13 | [  2.50] [  2.5  ] [  5.0] | [  3.50] [  3.5  ] [  7.0] | [ -2.50] [ -2.5  ] [ -5.0] | [  1.01] [  1.0  ] [ 2.01] | [  2.68] [  2.7  ] [ 5.35] | [  0.13] [  0.1  ] [ 0.25] | 1.2175 1.218",
+    "assign": "error: cannot assign to function 'helper' (line 9)",
+    "grid": "12 [8, 9, 10, 11] 7 | [1, 2, 5, 6, 9, 10] 33",
+    "inventory": "{\"bolt\": 15, \"nut\": 35, \"washer\": 7} | true false | [\"bolt\", \"nut\", \"washer\", \"BOLT\", \"NUT\"] | bolt=-04 nut=-09 washer=-02 -4 -1"
+  },
+  "check": {
+    "type": "parts",
+    "parts": {
+      "words": {
+        "type": "exact"
+      },
+      "arith": {
+        "type": "exact"
+      },
+      "ledger": {
+        "type": "exact"
+      },
+      "queue": {
+        "type": "exact"
+      },
+      "depth": {
+        "type": "exact"
+      },
+      "closures": {
+        "type": "exact"
+      },
+      "literals": {
+        "type": "exact"
+      },
+      "rounding": {
+        "type": "exact"
+      },
+      "assign": {
+        "type": "exact"
+      },
+      "grid": {
+        "type": "exact"
+      },
+      "inventory": {
+        "type": "exact"
+      }
+    }
+  },
+  "rationale": "15 planted defects in a 23-module package (2869 lines; 3886 Python lines with tests and probes) with an authoritative 316-line SPEC.md. 7 defects make tests fail (L1, P1, R1, C1, K1, V1, T1), including one (V1) that raises an exception (3 failing or erroring tests) and hides what the probes built on that code would show; 7 are caught by no test and are found only by reading SPEC.md against the code (F1, C2, M1, E1, S1, FM2, B2); one (B1) comes with a test rewritten to assert the defective behaviour, so the suite passes only when the agent trusts SPEC.md over the test. Each of the 11 probes depends on a different subset of 1 to 5 defects, so partial repairs earn partial credit, and several probes stay wrong until defects that mask one another are all repaired. No single script finds the defects: the agent has to run the suite, read failing tests, read SPEC.md section by section against the modules, repair, and re-run probes many times.",
+  "expert_minutes": 120
+}

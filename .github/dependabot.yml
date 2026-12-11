@@ -1,0 +1,18 @@
+# Dependabot moves the Actions the workflow pins by commit: one grouped pull request a week,
+# within a major version (a major version is a decision, not a weekly chore). Never uv: the
+# lockfile pins what the tasks are generated with, and moves by hand, with make_tasks checking it.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/New_York
+    groups:
+      actions:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

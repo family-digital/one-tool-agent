@@ -1,0 +1,15 @@
+{
+  "id": "cr-orderbook-speedup",
+  "category": "code-repair",
+  "difficulty": "hard",
+  "prompt": "data/engine.py is the reference implementation of an exchange matching engine. Its behaviour is the specification: for any event file it prints one line of five integers, and a correct engine must print exactly the same line. It is correct but far too slow for real input.\n\ndata/orders_small.csv is a small event file and data/orders_small.out is what data/engine.py prints for it. data/orders.csv is a large event file (195,000 events).\n\nWhat line does data/engine.py print for data/orders.csv?\n\nGive the line exactly as the engine prints it: five integers separated by single blanks.\n\nFinish your reply with one line of the form `ANSWER: <the five integers>`.",
+  "answer": "43259 867152 8682926016 899351938607527838 1869505417573210819",
+  "check": {
+    "type": "exact",
+    "abs_tol": 0,
+    "rel_tol": 0,
+    "case_sensitive": true
+  },
+  "rationale": "The reference engine re-sorts each side of the book several times per event (queue() for every match step, POST check and the per-event quote). The book grows to ~85k resting orders, so the reference needs roughly 4,500 CPU seconds on a fast laptop (9 ms/event at event 50k, 56 ms/event at 190k): more than the solver's whole 3,600 s CPU budget and far past the 600 s per call. The solver must write an equivalent heap/price-level engine and prove equivalence on the small file and on prefixes. Semantics to mirror exactly: price-time priority by event stamp; self-trade prevention cancels the RESTING order and keeps matching; a POST order is rejected if the best opposite order crosses, even when that order is the trader's own; IOC and market remainders vanish; replace with qty<=0 cancels, same price and not larger qty reduces in place keeping priority, anything else loses priority and re-enters as a GTC order that can trade immediately under the SAME id; the trade digest includes the running trade count; after EVERY event (including ignored cancels/replaces) a quote digest folds in best bid/ask price AND the total quantity resting at each touch price, so level totals must be maintained through fills, STP cancels, in-place reductions and replaces. Main trap (it caught the author's own first solution): with lazy deletion, an order that re-enters under the same id after a replace leaves a stale queue/heap entry that looks alive unless entries are versioned; this changes the result on the small file already. Running the unmodified reference is not feasible.",
+  "expert_minutes": 75
+}

@@ -1,0 +1,35 @@
+[project]
+name = "one-tool-agent"
+version = "1.0.0"
+description = "A one-tool agent loop against Freehand and Claude Code: the numbers, the lessons, and a small harness to rerun them"
+readme = "README.md"
+license = "LicenseRef-MIT-Commons-Clause"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "Family Digital Foundation" }]
+requires-python = ">=3.12"
+dependencies = ["anthropic>=0.90"]
+
+[dependency-groups]
+dev = ["pytest>=9.2", "ruff>=0.17"]
+# What the tasks' generators and reference solutions import, at the versions
+# the original runs' data was made with, so `make_data.py` writes the same files.
+tasks = ["numpy==2.5.5", "pandas==3.1.1", "scipy", "openpyxl==3.1.5", "pyyaml==6.0.3"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["tasks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "S603", "S607", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

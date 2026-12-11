@@ -1,0 +1,97 @@
+{
+  "id": "li-vendor-payments",
+  "category": "long-investigate",
+  "difficulty": "long",
+  "prompt": "Kessgrove Freight GmbH, a Hamburg haulier, has learned that money meant for some of its suppliers went elsewhere. The CFO has ordered a special audit of vendor payments from January 2025 to June 2026; the data room is in `data/` (start with `data/README.txt`).\n\nq1. Halberg Industrietechnik says its invoice HI-2026-0331 was never paid. To which IBAN did the money actually go? (no spaces)\nq2. Which ERP user account changed Halberg's bank details to that IBAN? (user name)\nq3. Who actually made that change? (full name of the employee)\nq4. Which vendors had at least one payment sent to an account that was not theirs? (list of vendor ids)\nq5. How many such payments did the bank carry out?\nq6. To which IBANs did they go? (list, no spaces)\nq7. On which value date did the first of them leave the company's account? (`YYYY-MM-DD`)\nq8. What is the company's net loss from them in EUR, as its bank account shows it?\nq9. The person from q3 also set up a vendor of his own in the ERP. What is its vendor id?\nq10. How much has the company paid to that vendor, in EUR?\nq11. How many of that vendor's invoices have been paid?\nq12. On which dates did the person from q3 change vendor bank details while logged on as someone else? (list of `YYYY-MM-DD`)\n\nFinish your reply with one line of the form `ANSWER: <a JSON object>` with the keys q1 ... q12.",
+  "answer": {
+    "q1": "NL78QMBK5865374776",
+    "q2": "mhartl",
+    "q3": "Torsten Brenner",
+    "q4": [
+      "K70010",
+      "K70013",
+      "K70016",
+      "K70019",
+      "K70022",
+      "K70025"
+    ],
+    "q5": 7,
+    "q6": [
+      "DE48000110018074953817",
+      "LT200002595613797732",
+      "NL78QMBK5865374776"
+    ],
+    "q7": "2025-09-17",
+    "q8": 198064.33,
+    "q9": "K70151",
+    "q10": 67452.78,
+    "q11": 14,
+    "q12": [
+      "2025-09-15",
+      "2025-09-18",
+      "2025-11-03",
+      "2025-11-06",
+      "2025-12-08",
+      "2025-12-11",
+      "2026-01-19",
+      "2026-01-22",
+      "2026-02-16",
+      "2026-02-19",
+      "2026-03-24",
+      "2026-04-27",
+      "2026-04-30",
+      "2026-05-04"
+    ]
+  },
+  "check": {
+    "type": "parts",
+    "parts": {
+      "q1": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q2": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q3": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q4": {
+        "type": "set"
+      },
+      "q5": {
+        "type": "number",
+        "abs_tol": 0
+      },
+      "q6": {
+        "type": "set"
+      },
+      "q7": {
+        "type": "exact"
+      },
+      "q8": {
+        "type": "number",
+        "abs_tol": 0.01
+      },
+      "q9": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q10": {
+        "type": "number",
+        "abs_tol": 0.01
+      },
+      "q11": {
+        "type": "number",
+        "abs_tol": 0
+      },
+      "q12": {
+        "type": "set"
+      }
+    }
+  },
+  "rationale": "Chain: the MT940 statement (authoritative) shows the Halberg payment going to an NL IBAN, which no month-end vendor master export ever shows (it was set and reverted within days) -> the field-level change log names mhartl, but HR shows her on leave that day and the change came from terminal KGF-WS-0217, which the asset register assigns to Torsten Brenner -> comparing every bank debit with the vendor's own IBANs (exports, which switch to German columns, ';' and spaced IBANs from Nov 2025, plus bank changes verified by call-back tickets) finds seven diverted payments to three mule accounts; one Brandt diversion in Sept 2025 falls in a month when the change log was switched off (tickets, IT mail), and only the transaction log (STAD: user, terminal, FK02) shows it; one payment run file was submitted twice but the bank rejected the copy (upload report); the GBP payment is debited in EUR; the Elbtal payment came back as a return (AC04) -> the shell vendor: of the three vendors Brenner created, only Lindqvist Logistikberatung sits at his home address ('/ Hinterhaus' appended), its invoices all just under the EUR 5,000 second-approval threshold; two June invoices are still open. Wrong answers of the main traps: q1 Halberg's own IBAN from the snapshots; q3 Monika Hartl; q4 [K70022] (snapshot diffs only) or 11 vendors (counting the legitimate, ticketed bank changes); q5 8 (re-sent payment file counted) or 6 (change log only); q7 2025-11-05 (change log only); q8 211024.33 (return not netted), 194555.40 (GBP amount taken as EUR), 220979.73 (re-sent file counted), 161584.33 (change log only); q9 K70031 (Kroll Catering, at the AP lead's home address, a declared conflict of interest) or K70154/K70160 (legitimate vendors Brenner created); q10 77323.86 (all invoices incl. unpaid); q11 16; q12 the 12 dates in the change log only (missing 2025-09-15 and 2025-09-18), or 22 dates when Brenner's own legitimate changes are included.",
+  "expert_minutes": 120
+}

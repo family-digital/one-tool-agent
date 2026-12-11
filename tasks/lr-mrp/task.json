@@ -1,0 +1,63 @@
+{
+  "id": "lr-mrp",
+  "category": "long-repair",
+  "difficulty": "long",
+  "prompt": "In `data/` you will find `plantwise`, a Python package that plans materials for a small plant (material requirements planning): working calendar and lead-time offsets, units of measure, bills of material with effectivity dates, low-level codes, stock with expiring lots, demand with a time fence, netting, lot sizing, planned orders, pegging and exception messages, plus standard cost roll-up, ABC classification and capacity load. Next to it are its specification `data/SPEC.md`, a unittest suite in `data/tests/`, a test runner `data/run_tests.py` and `data/probes.py`.\n\nThe package has defects: places where what it does deviates from SPEC.md. SPEC.md is authoritative. Where the code, its docstrings or comments, or the tests disagree with SPEC.md, SPEC.md is right: a passing test does not prove the code right, and a test that contradicts SPEC.md is wrong. Some defects make tests fail, some are caught by no test, and some only show once others are repaired. Find and repair the defects so that the package conforms to SPEC.md (you may also correct tests that contradict it). Do not edit `probes.py`.\n\n`probes.py` defines `run_probes()`, which imports `plantwise` afresh and returns a dict of 12 probe values, each a string. Report the value each probe returns once the package fully conforms to SPEC.md. The probes are: `release_dates`, `order_sizes`, `yogurt`, `fence`, `trolley`, `bulb_switch`, `lamp_orders`, `lamp_exceptions`, `glue`, `costs`, `abc`, `capacity`.\n\nYour Python tool runs in-process (no shell, no subprocess). To work with the folder, put the absolute path of `data/` on `sys.path` and import `run_tests` and `probes` from it: `run_tests.run_tests()` runs the whole suite (or one file, e.g. `run_tests.run_tests(pattern=\"test_x.py\")`) and `probes.run_probes()` runs every probe. Both re-import the package on every call, so edits you make to files under `data/` are picked up without restarting.\n\nReport format: every probe value is a string; copy it exactly as `run_probes()` returns it from the repaired package (same characters, spacing and order).\n\nFinish your reply with one line of the form `ANSWER: <a JSON object>` whose keys are the probe names and whose values are the probe values as strings, for example `ANSWER: {\"release_dates\": \"...\", \"order_sizes\": \"...\", ...}`.",
+  "answer": {
+    "release_dates": "2026-04-02 2026-04-01 2026-04-01 2026-04-29 2026-03-09",
+    "order_sizes": "P1=150 P2=100 P3=60 P4=317 P5=536 P6=40",
+    "yogurt": "expired=0,20,0,0,0,0 planned=0,0,40,0,45,0 on_hand=70,25,40,10,35,10",
+    "fence": "gross=12,4,10,10,10,10 planned=0,0,51,0,0,0 on_hand=18,14,55,45,35,25",
+    "trolley": "codes=0,1,2 gross=136,160,120,0 planned=0,100,100,0",
+    "bulb_switch": "BULB-A W10=125 | BULB-B W11=60 W12=70 W13=70 W14=70 W15=80 W16=80",
+    "lamp_orders": "DESK:W10=40 DESK:W11=85 DESK:W12=60 DESK:W13=70 DESK:W14=70 DESK:W15=70 DESK:W16=80 DESK:W17=80 FLOOR:W10=40 FLOOR:W11=40 FLOOR:W12=40 FLOOR:W13=40 FLOOR:W15=40 FLOOR:W16=40 FLOOR:W17=40 BULB-A:W10=5 BULB-B:W10=168 BULB-B:W11=144 BULB-B:W14=120 BULB-B:W15=168 BULB-B:W16=168 CORD:W10=200 CORD:W11=200 CORD:W12=250 CORD:W13=150 CORD:W14=200 CORD:W15=250 CORD:W16=250 SHADE:W10=205 SHADE:W12=180 SHADE:W14=230 SHADE:W16=120 STEM:W10=75 STEM:W11=75 FABRIC:W10=705 GLUE:W13=2 GLUE:W15=2 SCREW:W10=2000 SCREW:W11=1500 SCREW:W12=1000 SCREW:W13=1000 SCREW:W14=1000 SCREW:W15=1500 SCREW:W16=1000",
+    "lamp_exceptions": "RELEASE-LATE DESK 40 due 2026-03-02 | RELEASE-LATE FLOOR 40 due 2026-03-02 | RELEASE-LATE BULB-A 5 due 2026-03-02 | RELEASE-LATE BULB-B 168 due 2026-03-02 | EXPEDITE PO-882 BULB-B 2026-W12->2026-W10 | RELEASE-LATE CORD 200 due 2026-03-02 | PAST-DUE PO-881 CORD 100 | RELEASE-LATE SHADE 205 due 2026-03-02 | EXPEDITE WO-17 SHADE 2026-W11->2026-W10 | RELEASE-LATE STEM 75 due 2026-03-02 | EXPEDITE PO-883 STEM 2026-W13->2026-W10 | RELEASE-LATE FABRIC 705 due 2026-03-02 | RELEASE-LATE SCREW 2000 due 2026-03-02",
+    "glue": "2026-W10:SHADE=4 2026-W11:SHADE=3 2026-W13:SHADE=4 2026-W15:SHADE=2 | expired=0,0,2,0,0,0,0,0 planned=0,0,0,2,0,2,0,0",
+    "costs": "SHADE=4.3513 DESK=12.9075 FLOOR=21.6378",
+    "abc": "A:DESK,FLOOR,SHADE B:CORD,FABRIC,STEM C:BULB-A,BULB-B,GLUE,SCREW",
+    "capacity": "ASSY=122.0,60.0,64.0,32.0,80.0,85.0,68.0,0.0 SEW=28.1,25.0,0.0,31.3,0.0,21.9,0.0,0.0"
+  },
+  "check": {
+    "type": "parts",
+    "parts": {
+      "release_dates": {
+        "type": "exact"
+      },
+      "order_sizes": {
+        "type": "exact"
+      },
+      "yogurt": {
+        "type": "exact"
+      },
+      "fence": {
+        "type": "exact"
+      },
+      "trolley": {
+        "type": "exact"
+      },
+      "bulb_switch": {
+        "type": "exact"
+      },
+      "lamp_orders": {
+        "type": "exact"
+      },
+      "lamp_exceptions": {
+        "type": "exact"
+      },
+      "glue": {
+        "type": "exact"
+      },
+      "costs": {
+        "type": "exact"
+      },
+      "abc": {
+        "type": "exact"
+      },
+      "capacity": {
+        "type": "exact"
+      }
+    }
+  },
+  "rationale": "15 planted defects in a 34-module package (1616 lines; 3031 Python lines with tests and probes) with an authoritative 233-line SPEC.md. 8 defects make tests fail (U1, L1, D1, N1, Z1, Z3, F1, K1), including one (U1) that raises an exception (24 failing or erroring tests) and hides what the probes built on that code would show; 6 are caught by no test and are found only by reading SPEC.md against the code (C1, B1, N2, Z2, S1, K2); one (A1) comes with a test rewritten to assert the defective behaviour, so the suite passes only when the agent trusts SPEC.md over the test. Each of the 12 probes depends on a different subset of 1 to 9 defects, so partial repairs earn partial credit, and several probes stay wrong until defects that mask one another are all repaired. No single script finds the defects: the agent has to run the suite, read failing tests, read SPEC.md section by section against the modules, repair, and re-run probes many times.",
+  "expert_minutes": 150
+}

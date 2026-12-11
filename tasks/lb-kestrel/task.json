@@ -1,0 +1,63 @@
+{
+  "id": "lb-kestrel",
+  "category": "long-build",
+  "difficulty": "long",
+  "prompt": "data/SPEC.md specifies KESTREL-16: KAS, an assembler for an invented 16-bit machine, and KEM, an emulator that runs the assembled program and counts machine cycles. data/examples/ holds worked programs with their listings, traces and reports. Assemble and run each of the 12 programs in data/inputs/: p01_sum, p02_strings, p03_bignum, p04_flags, p05_sort, p06_recurse, p07_crc16, p08_macros, p09_timer, p10_selfmod, p11_faults, p12_asmerr. Each is data/inputs/NAME.kas; p01_sum and p05_sort also have an input queue, data/inputs/NAME.in. For each program, report its answer line as defined in section 14 of the spec, as a string: `STATUS CYCLES INSTRUCTIONS OUTCRC MEMCRC` (for example `HALT 1234 567 0a1b2c3d 4e5f6a7b`) for a program that assembles, or `ERROR LINE KIND` (for example `ERROR 17 UNDEFINED_SYMBOL`) for one that does not. Each line must match exactly. Finish your reply with one line of the form `ANSWER: <a JSON object>` whose keys are the input names.",
+  "answer": {
+    "p01_sum": "HALT 701 228 291d2963 5e1b772b",
+    "p02_strings": "HALT 5868 1575 4ee92b59 40cc9463",
+    "p03_bignum": "HALT 7866 2551 f93ff5ab a3d9bd92",
+    "p04_flags": "HALT 1395 463 4954336d d803e8ac",
+    "p05_sort": "HALT 19472 6096 8239a68c 9c24cb8f",
+    "p06_recurse": "HALT 185462 54127 d88c7926 a1bdf568",
+    "p07_crc16": "HALT 39258 11330 9ba6a28b 330738fd",
+    "p08_macros": "HALT 365 112 fa4c5fb6 f0ef3ca3",
+    "p09_timer": "HALT 2252 575 cc41fe2d 8cef5c74",
+    "p10_selfmod": "ILLEGAL 301 90 1709bccf 736e14a8",
+    "p11_faults": "LIMIT 1999998 500000 c64f966f ea183a4b",
+    "p12_asmerr": "ERROR 26 NOT_YET_DEFINED"
+  },
+  "check": {
+    "type": "parts",
+    "parts": {
+      "p01_sum": {
+        "type": "exact"
+      },
+      "p02_strings": {
+        "type": "exact"
+      },
+      "p03_bignum": {
+        "type": "exact"
+      },
+      "p04_flags": {
+        "type": "exact"
+      },
+      "p05_sort": {
+        "type": "exact"
+      },
+      "p06_recurse": {
+        "type": "exact"
+      },
+      "p07_crc16": {
+        "type": "exact"
+      },
+      "p08_macros": {
+        "type": "exact"
+      },
+      "p09_timer": {
+        "type": "exact"
+      },
+      "p10_selfmod": {
+        "type": "exact"
+      },
+      "p11_faults": {
+        "type": "exact"
+      },
+      "p12_asmerr": {
+        "type": "exact"
+      }
+    }
+  },
+  "rationale": "The spec (about 12 pages) defines a two-pass assembler with macros (parameters, defaults, unique-label \\@, recursion up to 64 deep), .if/.else/.endif, local labels scoped to the last global label, numeric labels 1b/1f, quick immediates, C-like expressions with lo()/hi(), and fixed error kinds; and an emulator whose answer depends on exact cycle accounting: a direct-mapped data cache (read misses allocate, write misses do not), load-use stalls, static branch prediction, a timer interrupt, divide-fault vectors and a 500,000-instruction limit, with CRC-32s of the output and of all memory. p01_sum (input queue, one loop) and p08_macros (macro expansion, tiny run) are easy starts; p02_strings, p03_bignum and p04_flags (42 flag tests) exercise data directives, multiword arithmetic and every flag rule; p05_sort, p06_recurse and p07_crc16 are long runs where any slip in cache, stall or branch costs changes CYCLES; p09_timer (interrupts mid-loop), p10_selfmod (self-modifying code that ends ILLEGAL), p11_faults (divide faults, then the LIMIT stop) and p12_asmerr (an error only the pass order reveals) are the corners. Intended path: build the assembler and check it against the example listings, then the emulator against the example traces and reports, then run the inputs. No single script gets this right at once; the examples catch the many small slips.",
+  "expert_minutes": 180
+}

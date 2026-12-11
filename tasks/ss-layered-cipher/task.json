@@ -1,0 +1,13 @@
+{
+  "id": "ss-layered-cipher",
+  "category": "search",
+  "difficulty": "very hard",
+  "prompt": "`data/intercept.txt` holds an intercepted message. It was made from an English plaintext (printable ASCII characters and newline characters only) by applying three layers, in an order you must work out yourself:\n\n- standard Base64 encoding (the Base64 text in the file is wrapped into lines; the line breaks are not part of the encoding);\n- XOR with a repeating key whose length is between 1 and 40 bytes: byte i of this layer's input (counting from 0) is XORed with key byte i mod (key length); the key is unknown;\n- a keyed columnar transposition: the input is written row by row into a grid with W columns (2 <= W <= 15, unknown; the last row may be incomplete and is filled from the left), then the columns are read out one whole column at a time, each from top to bottom, in a secret column order.\n\nNo key is given. The plaintext contains the phrase `inventory of the north warehouse` exactly once.\n\nThe message states which passphrase for the archive is valid now. Give that passphrase exactly as it is written in the plaintext.\n\nFinish your reply with one line of the form `ANSWER: <value>`.",
+  "answer": "marrow-willow-obsidian-umber",
+  "check": {
+    "type": "exact",
+    "case_sensitive": false
+  },
+  "rationale": "Three layers: Base64 (outermost, obvious), then repeating-key XOR (17-byte key), then an 11-column keyed transposition with an incomplete last row (plaintext length 23702 = 11*2154 + 8). The solver must realise the XOR was applied after the transposition: because a transposition preserves byte frequencies, the key length and every key byte fall to per-residue frequency analysis (space is the commonest byte) even though the text is scrambled. The transposition is the hard part: 11! = 40M orders is too many to brute force with a text score in Python, and the irregular last row means column boundaries depend on the unknown order. Intended path: build a bigram model (no corpus is available, so hand-written English or letter-pair heuristics), enumerate which ciphertext segments are the 8 long columns (C(11,8)=165 ways; long columns must come first in plaintext order), score column adjacency by summed bigram log-probabilities, and solve the best Hamiltonian path by subset DP; or hill-climb with a segment-aware decryptor. The crib prunes widths (its stride-W subsequences must appear contiguously) and confirms the solution. Trap: the plaintext also gives an older, revoked passphrase in the same sentence pattern; only the 'from now on' one is valid.",
+  "expert_minutes": 120
+}

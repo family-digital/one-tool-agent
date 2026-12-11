@@ -1,0 +1,71 @@
+{
+  "id": "li-config-outage",
+  "category": "long-investigate",
+  "difficulty": "long",
+  "prompt": "Quillfeather Payments had an incident on 17 November 2026 (INC-4471): card payments failed for over an hour and some customers were charged twice. The data collected afterwards is in `data/` (start with `data/README.txt`). Give times in UTC as `YYYY-MM-DD HH:MM:SS`, dropping fractions of a second.\n\nq1. Which commit in the configuration repository caused the incident? (first 7 characters of its hash)\nq2. Which setting in that commit caused it? Answer as `path:dotted.key`, e.g. `services/edge/routes.yaml:upstream_timeout_ms`.\nq3. Which host was the first to apply that commit?\nq4. When was the first error caused by it logged?\nq5. Which payments-api host was the first to log a failure caused by it?\nq6. On how many hosts did the configuration agent apply that commit?\nq7. When had the last host applied the commit that fixed the incident?\nq8. How many requests did the edge load balancers answer with a 5xx status from the moment the faulty commit was first applied until the moment in q7 (inclusive)?\nq9. Which merchant (merchant_id) got the most of those 5xx responses?\nq10. How many duplicate charges are still captured in the payments export? A duplicate is a captured charge for a payment request that had already been charged.\nq11. What is the total value of those duplicate charges in EUR, using the rates in `data/fx/`?\nq12. When did the ledger database failover during the incident complete?\n\nFinish your reply with one line of the form `ANSWER: <a JSON object>` with the keys q1 ... q12.",
+  "answer": {
+    "q1": "db62f7a",
+    "q2": "services/idem-store/pool.yaml:redis.max_connections",
+    "q3": "idem-01",
+    "q4": "2026-11-17 13:43:52",
+    "q5": "pay-02",
+    "q6": 22,
+    "q7": "2026-11-17 15:14:47",
+    "q8": 5931,
+    "q9": "M-1001",
+    "q10": 884,
+    "q11": 176677.99,
+    "q12": "2026-11-17 14:21:37"
+  },
+  "check": {
+    "type": "parts",
+    "parts": {
+      "q1": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q2": {
+        "type": "exact"
+      },
+      "q3": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q4": {
+        "type": "exact"
+      },
+      "q5": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q6": {
+        "type": "number",
+        "abs_tol": 0
+      },
+      "q7": {
+        "type": "exact"
+      },
+      "q8": {
+        "type": "number",
+        "abs_tol": 0
+      },
+      "q9": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q10": {
+        "type": "number",
+        "abs_tol": 0
+      },
+      "q11": {
+        "type": "number",
+        "abs_tol": 0.02
+      },
+      "q12": {
+        "type": "exact"
+      }
+    }
+  },
+  "rationale": "Chain: idem-store logs 'pool exhausted in_use=40 max=40' -> the commit setting redis.max_connections 400 -> 40 (its author's date is +0530, so it looks like 19:11; the risk-scorer threshold commit, its revert, a risk-scorer deploy and a ledger DB failover are decoys; the retry commit amplifies) -> config agent logs per host, corrected with each host's chrony offset (pay-04 41.2 s slow, idem-02 83.7 s fast, edge-02 12.4 s fast, risk-02 2 s slow) and with the ledger hosts' Europe/Berlin local time; risk-03 went into maintenance at 12:10 and never applied it; idem-03's first apply failed (disk full) and was retried -> first errors (idem-01's pool, then pay-02's failed call) -> the fix commit's last apply (ledger-04) -> edge access logs in that window, skipping the re-shipped copy of edge-03's logs, mapping API keys and OAuth clients to merchants -> payments export grouped by (merchant, idempotency key), some duplicates voided by the 16:00 auto-void job, merchants using order-NNNN keys that collide across merchants, JPY with zero minor units -> ledger failover line in Berlin time. Wrong answers of the main traps: q1 ac5281e (risk threshold) or 0cddeff (retry budget); q3 pay-04 (uncorrected clock); q4 2026-11-17 13:43:29 (pay-04 uncorrected); q5 pay-04; q6 23 (all hosts) or 3 (idem-store hosts only); q7 2026-11-17 16:14:47 (ledger Berlin time) or 2026-11-17 15:14:53 (edge-02 uncorrected); q8 7903 (re-shipped edge-03 copy counted twice); q9 M-1004 (API-key traffic only; the top merchant uses OAuth); q10 3866 (grouping by idempotency key alone) or 1468 (voided charges counted); q11 142801.72 (JPY treated as having 2 decimals); q12 2026-11-17 15:21:37 (Berlin time; the chat also says 15:21).",
+  "expert_minutes": 120
+}

@@ -1,0 +1,15 @@
+{
+  "id": "sci-stiff-kinetics",
+  "category": "science",
+  "difficulty": "hard",
+  "prompt": "The files are in data/.\n\nA catalysed reaction was followed in 16 runs at four temperatures. The mechanism is, as elementary mass-action steps:\n  A + B -> C    (rate constant k1)\n  C -> A + B    (k-1)\n  C -> D + B    (k2)\n  D + A -> E    (k3)\nB is the catalyst. In every run C, D and E start at zero. data/kinetics.csv has columns run, temperature_C, A0_mM and B0_mM (initial concentrations of A and B in mM), time_s, A_total_mM and D_mM. The assay for A cannot tell free A from A bound in C, so A_total_mM measures [A] + [C]. Measurement errors are roughly 2% relative, plus about 0.002 mM absolute on D, and a few entries are gross errors (dilution or transcription mistakes). Each rate constant follows the Arrhenius equation over this temperature range.\n\nDetermine k2 at 30.0 C, in s^-1. Your value must be within 3% (relative) of the true value. Give a plain decimal number (for example 0.0123), no units.\n\nFinish your reply with one line: ANSWER: <value>",
+  "answer": "0.053087",
+  "check": {
+    "type": "number",
+    "abs_tol": 0,
+    "rel_tol": 0.03,
+    "case_sensitive": true
+  },
+  "rationale": "Data come from the full stiff mechanism (k1 ~ 4e3 /mM/s, k-1 ~ 1.2e4..3.9e4 /s, against k2 ~ 0.01..0.2 /s), integrated with Radau at rtol 1e-10. An explicit integrator needs ~1e6-1e7 steps per run per objective evaluation, so the solver must either write an implicit integrator or (the insight) reduce to rapid pre-equilibrium: only K = k1/k-1 is identifiable, with free A obtained from the measured total by a quadratic. k2 must then be fitted jointly with K and k3 because the side reaction D + A -> E strongly limits D at high A0, and a temperature model is needed because no run is at 30 C. Five gross errors (x10 or x0.1) must be rejected. Measured on this data (truth 0.053087, tolerance 0.05149..0.05468): reference global Arrhenius fit 0.05288 (-0.4%, formal sd 0.7%); per-temperature fits + Arrhenius regression 0.05293; no gross-error rejection 0.05564 (+4.8%); side reaction ignored 0.0268; k2 interpolated linearly in T between 25 and 37 C 0.06145 (+16%); nearest temperature (25 C) 0.03334. Treating A_total as free A only shifts k2 by ~0.6% (not a discriminating trap).",
+  "expert_minutes": 75
+}

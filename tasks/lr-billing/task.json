@@ -1,0 +1,59 @@
+{
+  "id": "lr-billing",
+  "category": "long-repair",
+  "difficulty": "long",
+  "prompt": "In `data/` you will find `ledgerline`, a Python package that implements a subscription billing engine: product catalog and tiered prices, usage metering, billing schedules, proration, coupons and discounts, sales taxes, invoices and invoice numbering, customer credit, payments, dunning, revenue recognition, receivables aging and MRR. Next to it are its specification `data/SPEC.md`, a unittest suite in `data/tests/`, a test runner `data/run_tests.py` and `data/probes.py`.\n\nThe package has defects: places where what it does deviates from SPEC.md. SPEC.md is authoritative. Where the code, its docstrings or comments, or the tests disagree with SPEC.md, SPEC.md is right: a passing test does not prove the code right, and a test that contradicts SPEC.md is wrong. Some defects make tests fail, some are caught by no test, and some only show once others are repaired. Find and repair the defects so that the package conforms to SPEC.md (you may also correct tests that contradict it). Do not edit `probes.py`.\n\n`probes.py` defines `run_probes()`, which imports `ledgerline` afresh and returns a dict of 11 probe values, each a string. Report the value each probe returns once the package fully conforms to SPEC.md. The probes are: `tier_quotes`, `api_usage`, `acme_proration`, `acme_totals`, `haus_inclusive`, `nova_numbers`, `aging`, `maple_quebec`, `revenue`, `mrr`, `lumen_credit`.\n\nYour Python tool runs in-process (no shell, no subprocess). To work with the folder, put the absolute path of `data/` on `sys.path` and import `run_tests` and `probes` from it: `run_tests.run_tests()` runs the whole suite (or one file, e.g. `run_tests.run_tests(pattern=\"test_x.py\")`) and `probes.run_probes()` runs every probe. Both re-import the package on every call, so edits you make to files under `data/` are picked up without restarting.\n\nReport format: every probe value is a string; copy it exactly as `run_probes()` returns it from the repaired package (same characters, spacing and order).\n\nFinish your reply with one line of the form `ANSWER: <a JSON object>` whose keys are the probe names and whose values are the probe values as strings, for example `ANSWER: {\"tier_quotes\": \"...\", \"api_usage\": \"...\", ...}`.",
+  "answer": {
+    "tier_quotes": "seats-usd[10:120.00,50:525.00,51:572.00] storage-usd[100:30.00,1000:260.00,1001:260.20] packs-usd[0:0.00,1000:2.50,2001:7.50]",
+    "api_usage": "2025-02-28:10100=25.15; 2025-03-31:54200=91.30; 2025-04-30:9800=19.60; 2025-05-31:120000=200.00; 2025-06-30:0=0.00",
+    "acme_proration": "-111.10,406.45",
+    "acme_totals": "182.75,204.33,951.95,717.07,858.00,696.05",
+    "haus_inclusive": "357.00/57.00/300.00 321.30/51.30/270.00 321.30/51.30/270.00",
+    "nova_numbers": "INV-2025-00018@2025-10-30 INV-2025-00020@2025-12-01 INV-2025-00022@2025-12-30 INV-2026-00002@2026-01-30 INV-2026-00004@2026-03-02",
+    "aging": "USD current=0.00 1-30=425.32 31-60=0.00 61-90=212.66 90+=545.96",
+    "maple_quebec": "MPL-2025-00001:0.00 MPL-2025-00002:196.17 MPL-2025-00003:224.20 MPL-2025-00004:224.20",
+    "revenue": "2025-01:306.90 2025-02:532.58 2025-03:125.59 2025-04:117.99 2025-05:55.91",
+    "mrr": "2067.60",
+    "lumen_credit": "559.65|0.00|559.65 -192.18|0.00|0.00 0.00|0.00|0.00 0.00|0.00|0.00 29.95|29.95|0.00 credit=162.23"
+  },
+  "check": {
+    "type": "parts",
+    "parts": {
+      "tier_quotes": {
+        "type": "exact"
+      },
+      "api_usage": {
+        "type": "exact"
+      },
+      "acme_proration": {
+        "type": "exact"
+      },
+      "acme_totals": {
+        "type": "exact"
+      },
+      "haus_inclusive": {
+        "type": "exact"
+      },
+      "nova_numbers": {
+        "type": "exact"
+      },
+      "aging": {
+        "type": "exact"
+      },
+      "maple_quebec": {
+        "type": "exact"
+      },
+      "revenue": {
+        "type": "exact"
+      },
+      "mrr": {
+        "type": "exact"
+      },
+      "lumen_credit": {
+        "type": "exact"
+      }
+    }
+  },
+  "rationale": "15 planted defects in a 32-module package (2107 lines; 3519 Python lines with tests and probes) with an authoritative 351-line SPEC.md. 5 defects make tests fail (B5, B8, B12, B13, B14), including one (B14) that raises an exception (1 failing or erroring test) and hides what the probes built on that code would show; 9 are caught by no test and are found only by reading SPEC.md against the code (B1, B2, B3, B4, B6, B7, B9, B10, B15); one (B11) comes with a test rewritten to assert the defective behaviour, so the suite passes only when the agent trusts SPEC.md over the test. Each of the 11 probes depends on a different subset of 1 to 7 defects, so partial repairs earn partial credit, and several probes stay wrong until defects that mask one another are all repaired. No single script finds the defects: the agent has to run the suite, read failing tests, read SPEC.md section by section against the modules, repair, and re-run probes many times.",
+  "expert_minutes": 150
+}

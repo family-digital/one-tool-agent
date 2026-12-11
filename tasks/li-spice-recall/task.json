@@ -1,0 +1,89 @@
+{
+  "id": "li-spice-recall",
+  "category": "long-investigate",
+  "difficulty": "long",
+  "prompt": "Halloran & Pike Seasonings is preparing a product recall: Salmonella was found in a retail sample of its Smoky Paprika Rub and then in some of its own retained samples. The records QA pulled together are in `data/` (start with `data/README.txt`). A finished lot counts as affected if any batch packed into it contains material from the contaminated ingredient lot, by whatever route.\n\nq1. Which of our finished lots did the retail sample come from? (lot code)\nq2. The contamination came from one supplier lot of one ingredient. Under which internal lot numbers (IL-...) did we receive that supplier lot? (list)\nq3. How many kg of that supplier lot did we receive in total?\nq4. How many production batches contain material from it?\nq5. What is the total size, in kg, of those batches?\nq6. How many finished lots are affected?\nq7. Which direct customers (customer_id) received affected product? (list)\nq8. How many cases of affected product did we ship to direct customers?\nq9. How many cases of affected product were in our own warehouse at the time of the stock snapshot?\nq10. Which distributor sold the most affected consumer units on to stores? (name as in the `name` column of `data/master/customers.csv`)\nq11. How many affected consumer units did the distributors sell on to stores in total?\nq12. What is the earliest best-before date on any affected lot? (`YYYY-MM-DD`)\n\nFinish your reply with one line of the form `ANSWER: <a JSON object>` with the keys q1 ... q12.",
+  "answer": {
+    "q1": "26198L2B",
+    "q2": [
+      "IL-26-0350",
+      "IL-26-0408"
+    ],
+    "q3": 11450,
+    "q4": 104,
+    "q5": 70600.0,
+    "q6": 60,
+    "q7": [
+      "C-1101",
+      "C-1102",
+      "C-1150",
+      "C-1180",
+      "C-1210",
+      "C-2001",
+      "C-2002",
+      "C-3010",
+      "C-4100",
+      "C-5011",
+      "C-5020",
+      "C-5033",
+      "C-5061"
+    ],
+    "q8": 22029,
+    "q9": 1215,
+    "q10": "Coastline Foodservice",
+    "q11": 73830,
+    "q12": "2027-10-09"
+  },
+  "check": {
+    "type": "parts",
+    "parts": {
+      "q1": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q2": {
+        "type": "set"
+      },
+      "q3": {
+        "type": "number",
+        "abs_tol": 0
+      },
+      "q4": {
+        "type": "number",
+        "abs_tol": 0
+      },
+      "q5": {
+        "type": "number",
+        "abs_tol": 0.5
+      },
+      "q6": {
+        "type": "number",
+        "abs_tol": 0
+      },
+      "q7": {
+        "type": "set"
+      },
+      "q8": {
+        "type": "number",
+        "abs_tol": 0
+      },
+      "q9": {
+        "type": "number",
+        "abs_tol": 0
+      },
+      "q10": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q11": {
+        "type": "number",
+        "abs_tol": 0
+      },
+      "q12": {
+        "type": "exact"
+      }
+    }
+  },
+  "rationale": "Chain: the council's sample says BB 10/10/2027 L2 12:03; the spec for HP-SPR-250 changed its shelf life from 540 to 450 days on 1 July (specs/ v3 and v4), so the pack date is 17 Jul 2026, and line L2's MES record packing at 12:03 that day gives the lot (QA's e-mail with 540 days lands on 18 Apr, before any data) -> LIMS FG/RETAINED positives plus that lot -> trace each positive's batches back through totes (weigh-room log: major materials sieved into 50 kg totes that can span two internal lots) and rework (rework_out in MES, the register in qa/) to supplier lots; the only supplier lot common to all positives is paprika 260514-2, delivered twice: on 26 May by Kestrel (Q2 receipts CSV, quantity in 25 kg bags) and on 2 Jul by Ardent, Kestrel's new name, which prefixes its lot numbers with AST- (Q3 receipts xlsx, net kg) -> forward trace through totes, direct draws and rework chains over the MES v1 (kg) and v2 (grams, renamed keys, from 20 Jul) records -> finished lots -> ASNs: duplicates are retransmissions (new ISA control numbers), BSN purpose 05 replaces and 01 cancels -> stock snapshot -> distributor sell-through in three units (Coastline cases, Prairie EA, Mesa kg with lot codes written with dashes and its own item numbers) -> best-before uses the shelf life in force on each lot's pack date. Wrong answers of the main traps: q1 none found / a lot from 18 Apr (540-day misprint); q2 [IL-26-0350] only (missing the AST- prefixed second delivery) or [] (raw supplier lot strings do not intersect); q3 6170 (bag count read as kg); q4 98 (no rework), 46 (first delivery only); q6 54 (no rework); q7 adding C-1240 and C-5077 (their affected shipments were cancelled or replaced); q8 23379 (original ASNs, no cancel/replace/de-duplication); q10 Prairie Grocers Co-op (comparing raw quantities: Prairie 12161 EA vs Coastline 4028 cases, Mesa 5759.23 kg); q12 2027-12-01 (540 days for every lot).",
+  "expert_minutes": 150
+}

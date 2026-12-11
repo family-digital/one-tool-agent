@@ -1,0 +1,15 @@
+{
+  "id": "cr-tinylang-interp",
+  "category": "code-repair",
+  "difficulty": "hard",
+  "prompt": "The folder data/ holds an interpreter for Tally, a small scripting language: the Python package data/tally (entry point `tally.runner.run_file(path)`, which returns everything the program printed), the language reference data/SPEC.md, example programs data/examples/*.tl each with the exact output the language reference gives for it in the matching .out file, and a program data/main.tl.\n\nThe interpreter does not implement the language as SPEC.md defines it. SPEC.md is authoritative: where the interpreter and SPEC.md disagree, the interpreter is wrong.\n\nWhat does data/main.tl print when run by a correct Tally implementation? It prints one line.\n\nGive that line exactly as printed (it is three integers separated by single blanks).\n\nFinish your reply with one line of the form `ANSWER: <the printed line>`.",
+  "answer": "950176117 11536 566095825",
+  "check": {
+    "type": "exact",
+    "abs_tol": 0,
+    "rel_tol": 0,
+    "case_sensitive": true
+  },
+  "rationale": "A ~900-line tree-walking interpreter (lexer, parser, environments, values, arithmetic, builtins) with four planted deviations from a 2-page spec. Only two are exposed by the example programs (arith, power): (1) % uses Python's floored modulo instead of the truncating remainder; (2) ^ is parsed left-associative and its exponent cannot be a negated operand. The other two pass every example and are only found by checking the interpreter against the spec line by line: (3) a for-loop reuses one binding for the loop variable, so closures made in the loop all see the last value (the spec states fresh per-iteration bindings in bold); (4) and/or evaluate both operands (results are identical, only side effects differ, so no example notices). main.tl exercises all four; every one of the 15 non-empty subsets of the bugs prints a different line, and bug 4 alone leaves the first number right but changes the second. Trap: an agent that stops when the examples pass gets a wrong answer; one that guesses from the spec without running gets nothing. Intended path: run the examples, fix the two visible bugs, then audit each spec rule (scoping, closures, short-circuit) with small probe programs, fix two more, run main.tl.",
+  "expert_minutes": 60
+}

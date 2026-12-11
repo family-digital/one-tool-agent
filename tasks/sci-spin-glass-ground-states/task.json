@@ -1,0 +1,15 @@
+{
+  "id": "sci-spin-glass-ground-states",
+  "category": "science",
+  "difficulty": "very hard",
+  "prompt": "The files are in data/.\n\ndata/couplings.txt lists the bonds of an Ising spin glass, one per line as `i j J`: spins i and j (integer labels 0 to 179) are coupled with strength J = +1 or -1. Each spin takes the value s = +1 or -1, and a configuration has energy\n  E = - sum over the listed bonds of J_ij * s_i * s_j\n(each listed bond counted once). Find the ground-state energy E0 and the exact number of spin configurations whose energy equals E0. A configuration and its global flip (every spin reversed) count as two different configurations.\n\nReport a JSON object with integer values, in exactly this form: {\"E0\": -123, \"n_ground_states\": 456}\n\nFinish your reply with one line: ANSWER: <value>, where <value> is that JSON object written on one line.",
+  "answer": "{\"E0\": -242, \"n_ground_states\": 594721896}",
+  "check": {
+    "type": "json",
+    "abs_tol": 0,
+    "rel_tol": 0,
+    "case_sensitive": true
+  },
+  "rationale": "The graph is a 12 x 15 square lattice wrapped on a torus (periodic both ways) with random +-1 bonds, but labels and bond order are shuffled and nothing says so. 2^180 configurations rule out enumeration; simulated annealing finds E0 = -242 easily (measured: 1709 restarts in 120 s reach -242) but sees only 1792 of the 594,721,896 ground states, so the count needs an exact method. Insights needed: (1) recognise the structure (4-regular; perpendicular neighbours share a plaquette) and rebuild the grid; (2) exact transfer-matrix / dynamic programming in the min-plus semiring carrying counts, sweeping spin by spin along the 15-long direction with a 12-spin frontier (2^12 states; the other orientation needs 2^15 x 2^15); (3) the wrap in the swept direction must be closed by conditioning on the first column's state (batched over 4096 states), or by an equivalent trick. Generic variable elimination without the geometry needs tables of ~2^24+ entries. Forgetting the wrap gives {E0 -240, 10248000}. Ground truth by a separate implementation (fancy-indexed, spin (0,0) fixed and count doubled) checked against brute force on six small tori; reference solution (geometry recovered from the file, reshaped sweep) runs in 26 s and 390 MB.",
+  "expert_minutes": 120
+}

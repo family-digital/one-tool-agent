@@ -1,0 +1,63 @@
+{
+  "id": "lb-tally",
+  "category": "long-build",
+  "difficulty": "long",
+  "prompt": "data/SPEC.md defines TALLY, a pipeline query language over typed CSV tables. The tables are in data/tables/; data/examples/ holds worked queries (NAME.tq) with their output text (NAME.out) and answers (NAME.answer). Run each of the 12 queries in data/queries/: q01_margins, q02_march, q03_region_year, q04_names, q05_three_valued, q06_ranking, q07_refunds, q08_decimals, q09_dates, q10_guarded, q11_referrals, q12_garden. Each is data/queries/NAME.tq. For each query, report its answer as defined in section 7 of the spec, as a string: `ROWS:HASH`, the number of result rows, a colon and the first 16 lowercase hex digits of the SHA-256 of the output text (for example `13:0123456789abcdef`), or `ERROR KIND` (for example `ERROR TYPE`) for a query that fails. Each answer must match exactly. Finish your reply with one line of the form `ANSWER: <a JSON object>` whose keys are the input names.",
+  "answer": {
+    "q01_margins": "13:2ab733f6b18b9df9",
+    "q02_march": "66:bb2128169bc1997a",
+    "q03_region_year": "10:fd2060d03918f6e6",
+    "q04_names": "57:ebe0f4b8e6f9d660",
+    "q05_three_valued": "4:66906c6de2ae8b2e",
+    "q06_ranking": "80:77944304963b5f97",
+    "q07_refunds": "25:bdabe1faac6782c0",
+    "q08_decimals": "8:cd8b29f08f993b0a",
+    "q09_dates": "12:401b780d5719f680",
+    "q10_guarded": "35:8e59aae04d161838",
+    "q11_referrals": "60:a016ab131a79f7bb",
+    "q12_garden": "ERROR NAME"
+  },
+  "check": {
+    "type": "parts",
+    "parts": {
+      "q01_margins": {
+        "type": "exact"
+      },
+      "q02_march": {
+        "type": "exact"
+      },
+      "q03_region_year": {
+        "type": "exact"
+      },
+      "q04_names": {
+        "type": "exact"
+      },
+      "q05_three_valued": {
+        "type": "exact"
+      },
+      "q06_ranking": {
+        "type": "exact"
+      },
+      "q07_refunds": {
+        "type": "exact"
+      },
+      "q08_decimals": {
+        "type": "exact"
+      },
+      "q09_dates": {
+        "type": "exact"
+      },
+      "q10_guarded": {
+        "type": "exact"
+      },
+      "q11_referrals": {
+        "type": "exact"
+      },
+      "q12_garden": {
+        "type": "exact"
+      }
+    }
+  },
+  "rationale": "The spec (about 9 pages) defines typed CSV tables, exact decimals with per-operator scale rules and two rounding modes (round() half away from zero, to_dec() half to even), Kleene three-valued logic with short-circuit evaluation and lazy coalesce/if, a collation order, text and date functions, and pipeline stages: where, derive, select, drop, rename, join (inner, left, semi, anti; right-side name collisions renamed), group (first-appearance order, numeric keys equal across scales), sort, take, distinct, append and window functions, plus lazy lets visible only to later lets, and the order in which SYNTAX, NAME and TYPE errors win. q01_margins (filter, derive, sort) is the easy start; q02_march and q03_region_year add dates, a join and grouping; q04_names collation and text functions on messy names; q05_three_valued null logic; q06_ranking two window stages; q07_refunds lets, a left join with collisions and an empty append; q08_decimals scale and rounding corners; q09_dates month arithmetic; q10_guarded a query that runs only because evaluation is lazy and short-circuit; q11_referrals a self-join and multi-key join; q12_garden a NAME error that a lenient engine would run. Each answer hashes every output byte, so every rule must be exact. Intended path: build the parser and evaluator stage by stage, checking each against the five examples.",
+  "expert_minutes": 150
+}

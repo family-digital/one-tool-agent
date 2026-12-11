@@ -1,0 +1,55 @@
+{
+  "id": "lb-payroll",
+  "category": "long-build",
+  "difficulty": "long",
+  "prompt": "data/SPEC.md is the Marrow County Payroll Code, 2025 edition: the rules for running a year of biweekly payroll for one employer and writing its register. data/examples/ holds three worked cases with their full registers (register.txt) and answers (answer.txt). Run payroll for each of the 10 cases in data/cases/: c01_salary, c02_dayshift, c03_nights, c04_leave, c05_executive, c06_comings_goings, c07_garnish, c08_backpay, c09_thin, c10_company. Each is a folder data/cases/NAME/ with employees.csv, events.csv and timesheet.csv. For each case, report its answer as defined in section 13 of the spec, as a string: `TOTALNET:HASH`, the sum of all NET values with two decimals, a colon and the first 16 lowercase hex digits of the SHA-256 of the register text (for example `48211.07:0f3a9c1b2d4e5f60`). Each answer must match exactly. Finish your reply with one line of the form `ANSWER: <a JSON object>` whose keys are the input names.",
+  "answer": {
+    "c01_salary": "59934.68:2764e891c00ad7b3",
+    "c02_dayshift": "43808.80:533bcd77c5d90744",
+    "c03_nights": "116381.08:dbb481ccf37b72b0",
+    "c04_leave": "79110.24:b7ea3b6ac0fada9f",
+    "c05_executive": "370025.28:81bfe26c0a8ae601",
+    "c06_comings_goings": "118631.54:8f238b15fc265edf",
+    "c07_garnish": "75681.29:717ee599c96e55bc",
+    "c08_backpay": "149084.28:db3bf5c044e2a570",
+    "c09_thin": "8631.14:d5fcab0cfeabfa45",
+    "c10_company": "352388.24:c6bb00b345f6604e"
+  },
+  "check": {
+    "type": "parts",
+    "parts": {
+      "c01_salary": {
+        "type": "exact"
+      },
+      "c02_dayshift": {
+        "type": "exact"
+      },
+      "c03_nights": {
+        "type": "exact"
+      },
+      "c04_leave": {
+        "type": "exact"
+      },
+      "c05_executive": {
+        "type": "exact"
+      },
+      "c06_comings_goings": {
+        "type": "exact"
+      },
+      "c07_garnish": {
+        "type": "exact"
+      },
+      "c08_backpay": {
+        "type": "exact"
+      },
+      "c09_thin": {
+        "type": "exact"
+      },
+      "c10_company": {
+        "type": "exact"
+      }
+    }
+  },
+  "rationale": "The rulebook (about 9 pages) covers 26 biweekly periods with holidays; shift hours with unpaid breaks and night premium; daily, weekly and seventh-day overtime; holiday premium and allowance; salary proration on hire and exit; leave use, accrual and caps with payout on exit; rate changes in force by date and retroactive back pay; pre-tax pension (capped) and health (with arrears); annualized income tax brackets, a social contribution with a 168,000 wage cap, a medical levy with 0.9% extra over 200,000, local tax; child-support and creditor garnishment limits, union dues, loans; a net-pay guard with a fixed cut order; YTD tracking and a register in a fixed code order. c01_salary (one salaried employee, checked by hand) is the easy start; c02_dayshift daily and weekly overtime; c03_nights night premium, seventh-day weeks and holiday shifts; c04_leave leave use and accrual caps; c05_executive the social cap and the medical extra; c06_comings_goings hires, exits, proration and payouts; c07_garnish garnishment limits and loans hitting the guard; c08_backpay retroactive rate changes; c09_thin the net guard and health arrears; c10_company all of it at once. The hash covers every register line, so each rounding and ordering rule must be exact. Intended path: build period by period, checking against the three example registers.",
+  "expert_minutes": 150
+}

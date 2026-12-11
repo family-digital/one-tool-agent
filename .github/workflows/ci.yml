@@ -1,0 +1,51 @@
+name: CI
+
+# Every pull request and every push to main: ruff, then every test, the sandbox's included, in the
+# interpreter image built from this commit; and the workflow itself, read by actionlint. No test
+# calls Anthropic's API, and no secret is used.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --frozen --group dev
+      - run: uv run --frozen ruff check .
+      - run: uv run --frozen ruff format --check .
+      - name: The interpreter image
+        run: docker build -f harness/Dockerfile --target interpreter -t one-tool-agent:interpreter .
+      - name: Every test, the sandbox's in Docker
+        env:
+          ONE_TOOL_AGENT_DOCKER_REQUIRED: '1'
+        run: uv run --frozen pytest -q
+
+  workflows:
+    name: Workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: The workflows are valid
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo \
+            rhysd/actionlint:1.7.7@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9 \
+            -color=false .github/workflows/ci.yml

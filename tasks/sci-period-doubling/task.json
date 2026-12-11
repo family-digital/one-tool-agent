@@ -1,0 +1,15 @@
+{
+  "id": "sci-period-doubling",
+  "category": "science",
+  "difficulty": "very hard",
+  "prompt": "The files are in data/.\n\ndata/model.py defines a three-variable autonomous flow, dx/dt, dy/dt, dz/dt = rhs((x, y, z), c), with fixed constants A and B and a control parameter c. For c = 2.0, trajectories started near (x, y, z) = (1, 1, 0) settle onto a stable periodic orbit that crosses the plane y = 0 upwards once per revolution. As c increases from 2.0 the attracting orbit goes through a cascade of period-doubling bifurcations: at c1 it is replaced by an attracting orbit that closes only after 2 upward crossings of y = 0, at c2 by one that closes after 4, at c3 by one that closes after 8, and at c4 by one that closes after 16.\n\nFind c4: the value of c at which the attracting orbit that closes after 8 upward crossings loses stability by period doubling. Your value must be within 0.00003 of the true c4. Give a decimal number with at least six digits after the decimal point.\n\nFinish your reply with one line: ANSWER: <value>",
+  "answer": "3.809422",
+  "check": {
+    "type": "number",
+    "abs_tol": 3e-05,
+    "rel_tol": 0,
+    "case_sensitive": true
+  },
+  "rationale": "A Rossler-type flow with non-standard constants (A = 0.23, B = 0.29), so no value can be recalled. Doubling points: c1 = 2.6764176, c2 = 3.5167272, c3 = 3.7570437, c4 = 3.8094220; the cascade accumulates near 3.82 and chaos follows, so c4 sits only 0.052 above c3. Near a period doubling the attractor converges like |mu|^k with mu -> -1 (critical slowing down) and the new orbit's splitting grows like sqrt(c - c4), so a brute-force bifurcation diagram cannot place c4 to 3e-5: measured, scanning c in steps of 5e-4 with 1500 transient returns and counting distinct section values gives 3.8095 (7.8e-5 off), and coarser scans land anywhere in 3.809-3.811. Intended path (no scipy): write an accurate integrator, a Poincare return map on y = 0 with the crossing located precisely, find the period-8 orbit by Newton on P^8(p) - p, get its Floquet multipliers (variational equations or finite differences of the return map, with the section projection), follow the orbit by continuation from the attractor just above c3 (making sure Newton has not fallen back to the parent period-4 orbit, which is also a fixed point of P^8) and bisect on multiplier = -1. The answer is insensitive to the integrator once it is decent (RK4 with h = 0.004, 0.01, 0.02 gives 3.8094220, 3.8094221, 3.8094230). Ground truth by an independent method: scipy DOP853 at rtol 1e-12 with the variational equations and the monodromy projected onto the section, Brent root of multiplier + 1.",
+  "expert_minutes": 110
+}

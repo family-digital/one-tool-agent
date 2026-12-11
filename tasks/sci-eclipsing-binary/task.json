@@ -1,0 +1,15 @@
+{
+  "id": "sci-eclipsing-binary",
+  "category": "science",
+  "difficulty": "hard",
+  "prompt": "The files are in data/.\n\ndata/frames.csv lists CCD frames of one star field taken over three observing seasons: frame number, mid-exposure time bjd_tdb (Barycentric Julian Date, days), airmass and exposure time. data/photometry.csv gives aperture photometry of 30 stars (S01 to S30) in every frame: inst_mag is the instrumental magnitude (no zero point applied; frame-to-frame changes in transparency and atmospheric extinction are not removed), mag_err its formal error, and flag (0 = good; any other value means the pipeline marked the measurement unreliable).\n\nExactly one of these stars is an eclipsing binary. Find it and determine its orbital period in days. Your value must be within 0.0005 d of the true orbital period. Report only the period, as a decimal number of days.\n\nFinish your reply with one line: ANSWER: <value>",
+  "answer": "3.18724",
+  "check": {
+    "type": "number",
+    "abs_tol": 0.0005,
+    "rel_tol": 0,
+    "case_sensitive": true
+  },
+  "rationale": "1206 frames in nightly clusters over three seasons (strong 1-day and yearly aliasing). Per-frame transparency jitter of 0.07 mag plus 5% cloudy frames (0.2-1.2 mag) and an airmass term swamp the binary's shallow, narrow eclipses (0.066 and 0.030 mag deep, 5% of the cycle wide), so ensemble differential photometry is required; there are flagged points, cosmic-ray outliers, a saturating bright star (S03) whose residuals show a spurious ~1.99 d signal, a large-amplitude pulsator (S08, 0.613 d) and a spotted rotator with evolving amplitude (S23, 1.91 d). The binary does not stand out by scatter. Intended path: differential photometry, clip, run a period search suited to narrow eclipses (phase dispersion or box search) on every star, recognise eclipse morphology, and check the fold at half and twice the period: the true orbit shows a primary and a clearly shallower secondary half a cycle apart. Measured on this data: reference 3.18720 (error 4e-5 d); Lomb-Scargle on the differential light curve peaks at 0.39841 d (a harmonic); Lomb-Scargle of raw magnitudes 0.49864 d; phase dispersion of raw magnitudes 14.92 d; the most variable star by scatter is S23 (1.9107 d). Folding at P/2 = 1.5936 d (what a sinusoid-based search tends to give) is a classic wrong answer; aliases across the seasonal gaps sit 0.028 d away, outside the tolerance.",
+  "expert_minutes": 75
+}

@@ -1,0 +1,14 @@
+{
+  "id": "df-freezer-excursions",
+  "category": "data-forensics",
+  "difficulty": "medium",
+  "prompt": "The folder `data/readings/` holds temperature logs from the 24 freezers (F01 to F24) of a vaccine store for 1 to 30 August 2026: one sub-folder per freezer, and CSV files that each cover one UTC calendar day (some days were uploaded as more than one file). All files are in `data/`. Each freezer's probe takes one reading every 15 minutes, nominally at :00, :15, :30 and :45 past the hour; assign every reading to the quarter-hour slot nearest its timestamp. All timestamps in the files are UTC.\n\nRules:\n- A reading is invalid if its value is blank or equals the probe's power-on value of +85 °C (expressed in the unit the file uses). Invalid readings are not measurements.\n- The same reading may have been uploaded more than once; count it once.\n- An excursion is a maximal run of at least 2 consecutive quarter-hour slots of one freezer in which every slot has a valid reading strictly warmer than -15.0 °C. A slot without a valid reading ends a run. Runs continue across midnight and across file boundaries.\n\nHow many excursions are there in total, across all 24 freezers over the whole period? Give the count as an integer.\n\nFinish your reply with a final line of the form `ANSWER: <integer>`.",
+  "answer": "207",
+  "check": {
+    "type": "number",
+    "abs_tol": 0,
+    "rel_tol": 0
+  },
+  "rationale": "720+ small CSVs. Traps: (1) nine freezers get a firmware update mid-month after which their files have a different header (`epoch_ms,temp_f`): epoch-millisecond timestamps with up to 45 s jitter and Fahrenheit values; reading them as Celsius makes every reading an excursion. (2) The power-on value 85 °C appears as 185.0 in Fahrenheit files. (3) Duplicate rows from re-uploads and split day files (`_2.csv`) with overlapping rows. (4) Excursions straddle midnight, so per-file processing double counts. (5) Missing rows (no row at all) must break runs, so runs must be computed on the slot grid, not on row adjacency. (6) Single-slot spikes and near-misses just below -15 °C. Intended path: concatenate with per-file schema detection, convert units, snap to slots, dedupe, reindex onto a full 15-min grid per freezer, run-length count. Naive variants: splitting at midnight gives 216, ignoring units/reset gives 288; truth 207.",
+  "expert_minutes": 25
+}

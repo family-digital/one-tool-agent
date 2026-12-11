@@ -1,0 +1,15 @@
+{
+  "id": "cr-telemetry-format",
+  "category": "code-repair",
+  "difficulty": "hard",
+  "prompt": "data/plant.tlg is a binary telemetry log from a boiler plant, in a vendor format called TLG. The format notes in data/FORMAT.txt are incomplete. data/examples/ holds three other TLG logs (site1.tlg, site2.tlg, site3.tlg), each with the CSV file the vendor's export tool produced from it (site1.csv, ...). The export tool is correct; use the examples to work out whatever the notes leave out.\n\nDecode data/plant.tlg the way the export tool would (same rules as for the examples, including every rule about times, values and damaged blocks), then:\n\n1. take the readings of the device named `boiler-2` whose exported time is at or after 2025-06-01T03:00:00.000Z and strictly before 2025-06-01T09:00:00.000Z; report how many there are (`count`) and the sum of their values (`total`);\n2. report how many blocks of plant.tlg must be discarded because their checksum does not match (`dropped_blocks`, all block types counted).\n\nGive the result as a JSON object with exactly these keys: {\"count\": <integer>, \"total\": <number written with exactly three decimals>, \"dropped_blocks\": <integer>}, for example {\"count\": 10, \"total\": -12.500, \"dropped_blocks\": 3}.\n\nFinish your reply with one line of the form `ANSWER: <json object on one line>`.",
+  "answer": "{\"count\": 2449, \"total\": 167381.548, \"dropped_blocks\": 22}",
+  "check": {
+    "type": "json",
+    "abs_tol": 0,
+    "rel_tol": 0,
+    "case_sensitive": true
+  },
+  "rationale": "Reverse-engineer an undocumented binary log from partial notes and three example files with their CSV exports. Left out of the notes and to be inferred from bytes vs CSV: the device-table layout (non-sequential one-byte ids, name, initial scale, unit index); that the block CRC-32 covers the 3-byte block head plus the payload (payload-only fails on every block); the reading layout (u32 block start in ms since base, varint count, then device id byte, zig-zag time delta from the previous reading in the block, which can be negative, and a zig-zag value that is a delta from that device's previous value within the same block, absolute on its first appearance); block type 3 = signed i32 clock correction in ms that is CUMULATIVE and applies to later blocks (site3 has two, which tells add from set); block type 5 = (device id, new scale) which changes the decimals of later values. The notes forbid skipping unknown types, and FORMAT says damaged blocks are dropped whole (site2 shows it). Every shortcut changes the answer: ignoring clocks gives count 2188, set-not-add clocks 2533, ignoring rescale gives total 771882.19, ignoring value deltas 10667.909. Intended path: hex-dump, parse header, find block framing, test CRC hypotheses, decode varints and match against CSV, diff times/values across type-3/type-5 blocks, verify the reader reproduces all three CSVs exactly, then run on plant.tlg (44,600 readings, 345 blocks, 22 corrupt).",
+  "expert_minutes": 75
+}

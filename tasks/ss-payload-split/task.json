@@ -1,0 +1,14 @@
+{
+  "id": "ss-payload-split",
+  "category": "search",
+  "difficulty": "hard",
+  "prompt": "52 payload items must be split between two capsules. The files are in `data/`:\n\n- `weighings.csv`: every weighing of every item. An item may have been weighed several times; its mass is the `mass_ug` (micrograms) of its most recent weighing. All timestamps are UTC; dates written with slashes are day/month/year.\n- `constraints.txt`: loading constraints, all of which must hold.\n\nRules: every item goes into exactly one of the two capsules; each capsule carries exactly 26 items; every constraint holds.\n\nOver all loadings that obey the rules, find the smallest possible absolute difference between the total masses of the two capsules, in micrograms. Give it as an integer.\n\nFinish your reply with one line of the form `ANSWER: <value>`.",
+  "answer": "38",
+  "check": {
+    "type": "number",
+    "abs_tol": 0,
+    "rel_tol": 0
+  },
+  "rationale": "Masses are ~1e11-9e12, so pseudo-polynomial subset-sum DP is impossible, and 2^51 loadings rule out brute force. Insight 1: the same-capsule/different-capsule constraints form a graph whose components (found with parity union-find, including a redundant but consistent cycle) collapse 52 items into 45 independent signed blocks, each with a mass difference d and a count difference c. Insight 2: meet in the middle with a cardinality condition: enumerate 2^22 and 2^23 sign patterns for the two halves (numpy doubling), group by count difference, and for each class find the nearest opposite sum with sort + searchsorted; fix one sign to halve the work. Runs in ~1.5 s with numpy but needs ~0.6 GB, so int64/int16 choices matter under 2 GiB. Traps: the latest weighing (mixed ISO and day/month/year timestamps); dropping the 26/26 rule gives 0 (verified); heuristics such as Karmarkar-Karp or local search land far from the true optimum (38). Generator verifies its MITM against brute force on a 16-block sub-instance.",
+  "expert_minutes": 75
+}

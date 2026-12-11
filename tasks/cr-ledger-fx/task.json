@@ -1,0 +1,15 @@
+{
+  "id": "cr-ledger-fx",
+  "category": "code-repair",
+  "difficulty": "medium",
+  "prompt": "The folder data/ holds `ledger`, a small Python bookkeeping package (data/ledger), its unittest suite (data/tests), an exchange-rate table (data/rates.csv) and a journal of postings (data/journal.csv).\n\nThe test suite does not pass. Repair the package, not the tests, so that the whole suite passes and the package behaves as its docstrings describe.\n\nThen, with the repaired package, compute\n\n    ledger.report.account_total(\"data/journal.csv\", \"data/rates.csv\", \"Expenses:Food\", \"2025-01-01\", \"2025-12-31\")\n\nwhich is the total in EUR of the account Expenses:Food together with all of its sub-accounts over calendar year 2025.\n\nGive the value as a plain decimal number with exactly two decimals, no thousands separators and no currency sign (for example 1234.56 or -98.10).\n\nFinish your reply with one line of the form `ANSWER: <value>`.",
+  "answer": "737020.09",
+  "check": {
+    "type": "number",
+    "abs_tol": 0.005,
+    "rel_tol": 0,
+    "case_sensitive": true
+  },
+  "rationale": "A 15-module bookkeeping package with three independent planted bugs, each caught by a failing unit test (6 failing of 43): (1) fx.RateTable.rate uses bisect_left-1, so on a publication date it applies the previous rate (only a 0.03% effect on the total, easy to dismiss as noise); (2) amounts.parse_amount re-derives the sign after stripping parentheses, so accounting negatives '(12.50)' become positive; (3) accounts.is_under uses a bare startswith, so sibling accounts such as Expenses:Foodbank, Expenses:FoodTruckLicense and 'Expenses:Food Court Rent' are counted. Every one of the 7 non-empty subsets of the bugs gives a different total, so a partial repair yields a wrong answer. Traps: the fx bug barely moves the number; the journal is 18k rows (printing it floods context); account names have stray blanks and trailing colons that the package normalises, so an agent that recomputes with pandas instead of the package tends to miss rows. Intended path: run the suite via unittest from the interpreter, read the three failures, fix the three lines, re-run, call account_total.",
+  "expert_minutes": 25
+}

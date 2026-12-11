@@ -1,0 +1,55 @@
+{
+  "id": "lb-galley",
+  "category": "long-build",
+  "difficulty": "long",
+  "prompt": "data/SPEC.md specifies GALLEY, a line-breaking and pagination engine. Its font metrics and hyphenation dictionary are in data/fonts/; data/examples/ holds worked manuscripts (NAME.gly) with their full listings (NAME.listing) and answers (NAME.answer). Typeset each of the 10 manuscripts in data/inputs/: g01_plain, g02_styles, g03_hyphens, g04_widows, g05_chapters, g06_footnotes, g07_lists_code, g08_tight, g09_marks, g10_book. Each is data/inputs/NAME.gly. For each manuscript, report its answer as defined in section 10 of the spec, as a string: `PAGES:HASH`, the number of pages, a colon and the first 16 lowercase hex digits of the SHA-256 of the listing (for example `4:0123456789abcdef`). Each answer must match exactly. Finish your reply with one line of the form `ANSWER: <a JSON object>` whose keys are the input names.",
+  "answer": {
+    "g01_plain": "1:52b8e4e248913392",
+    "g02_styles": "1:3d843229ea5c394c",
+    "g03_hyphens": "2:4fea72db49f96fa7",
+    "g04_widows": "6:2630b1e0b04080a0",
+    "g05_chapters": "9:04b290be02760206",
+    "g06_footnotes": "4:0a0a7eed89209bf3",
+    "g07_lists_code": "3:78d4a571ab874903",
+    "g08_tight": "2:3df9df679dcd9b1b",
+    "g09_marks": "2:7f3d25df6e9f20a6",
+    "g10_book": "9:c6435faef2bf92a2"
+  },
+  "check": {
+    "type": "parts",
+    "parts": {
+      "g01_plain": {
+        "type": "exact"
+      },
+      "g02_styles": {
+        "type": "exact"
+      },
+      "g03_hyphens": {
+        "type": "exact"
+      },
+      "g04_widows": {
+        "type": "exact"
+      },
+      "g05_chapters": {
+        "type": "exact"
+      },
+      "g06_footnotes": {
+        "type": "exact"
+      },
+      "g07_lists_code": {
+        "type": "exact"
+      },
+      "g08_tight": {
+        "type": "exact"
+      },
+      "g09_marks": {
+        "type": "exact"
+      },
+      "g10_book": {
+        "type": "exact"
+      }
+    }
+  },
+  "rationale": "The spec (about 9 pages, with two worked cases) defines manuscript blocks (headings, paragraphs, list items, code, footnote definitions, page breaks, settings), inline text (bold and italic, escapes, no-break spaces, em dashes, soft hyphens, footnote references), per-style character widths with kerning, four kinds of break point (after a hyphen, after an em dash, soft hyphens, dictionary points limited by letters before and after), greedy line filling with minimum and maximum spaces, hyphenation when a line would be loose, hyphenate-to-fit and overfull words, justification with the remainder to the leftmost gaps and natural last lines, and pagination: footnotes that must sit on the page of their reference, widow and orphan control, level-2 headings kept with what follows, chapter headers, code chunking and page breaks. g01_plain (default settings, one page) is the easy start; g02_styles kerning in three styles; g03_hyphens dictionary and soft-hyphen breaks, and capitalized words that must not break, in a narrow measure with stricter limits; g04_widows widow and orphan moves over short pages; g05_chapters headers, headings that move with their paragraph, and a final empty page; g06_footnotes lines pushed to the next page by their footnotes; g07_lists_code list items with continuation lines and a code block that splits across pages, leaving one code line alone (the widow rule does not apply to code); g08_tight tight spacing, loose lines, a broken URL and an overfull word; g09_marks escapes, em-dash, hyphen and soft-hyphen breaks; g10_book everything at once over nine pages. The hash covers every slot of every page. Intended path: line breaking first, checked against e1, then structure and pagination, checked against e2 and e3.",
+  "expert_minutes": 150
+}

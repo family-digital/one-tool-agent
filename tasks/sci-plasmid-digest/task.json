@@ -1,0 +1,15 @@
+{
+  "id": "sci-plasmid-digest",
+  "category": "science",
+  "difficulty": "hard",
+  "prompt": "The files are in data/.\n\ndata/reads.fastq.gz holds single-end 150-base Illumina-style reads (FASTQ, Phred+33 qualities) from a purified circular plasmid. Reads come from both strands at random positions. Some library fragments were shorter than the read, so those reads run into sequencing adapter, and a small fraction of reads come from contaminating host genomic DNA.\n\nReconstruct the plasmid and predict the complete EcoRI digest (EcoRI cuts G^AATTC, between G and A). Report the length in base pairs of every fragment, measured along one strand from one cut position to the next around the circle (so the lengths sum to the plasmid's length), sorted ascending and comma-separated with no spaces, for example 120,845,3001.\n\nFinish your reply with one line: ANSWER: <value>",
+  "answer": "898,899,1141,1291,2676",
+  "check": {
+    "type": "list",
+    "abs_tol": 0,
+    "rel_tol": 0,
+    "case_sensitive": true
+  },
+  "rationale": "A 6905-bp circle built as X-R-Y-R with a 470-bp exact direct repeat R (longer than the 150-bp reads) that carries an EcoRI site; 1627 reads (~34x) with position-dependent substitution errors (worse toward the 3' end), Ns at very low quality, rare 1-bp indels, 2.5% adapter read-through and 4% host contamination. No read spans the repeat, so overlap/greedy assembly collapses it; the insight is that the de Bruijn graph's repeat unitig has double coverage and that a circle with a twice-repeated segment has a unique Eulerian circuit (X R Y R), so the plasmid is fully determined. The digest must then be computed on a circle, base-exact (two fragments differ by 1 bp). Measured traps: repeat collapsed gives 898,899,1291,3385; digesting the assembly as a linear molecule gives 257,898,899,1141,1291,2419. Reference: k = 41, solid k-mers (count >= 5), unitigs, copy number from coverage, Hierholzer circuit; it reproduces the generator's sequence length (6905) and digest.",
+  "expert_minutes": 80
+}

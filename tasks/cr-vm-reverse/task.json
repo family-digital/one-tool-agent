@@ -1,0 +1,15 @@
+{
+  "id": "cr-vm-reverse",
+  "category": "code-repair",
+  "difficulty": "very hard",
+  "prompt": "data/vm.py is a small stack virtual machine written in Python and data/prog.bin is a program image for it. The program reads one integer input and outputs one integer; `vm.run(open(\"data/prog.bin\", \"rb\").read(), [n])` returns the list of outputs. data/samples.txt lists a few inputs with the output the program gives for each.\n\nWhat does the program output when its input is 9876543210123?\n\nThe value must be exactly what the program, run on this virtual machine as written, would output for that input. Give it as a decimal integer.\n\nFinish your reply with one line of the form `ANSWER: <integer>`.",
+  "answer": "491981441",
+  "check": {
+    "type": "exact",
+    "abs_tol": 0,
+    "rel_tol": 0,
+    "case_sensitive": true
+  },
+  "rationale": "A 297-byte program for a custom stack VM (32 scrambled opcodes, zig-zag varint immediates, relative jumps, call stack, memory-initialisation records). Its algorithm is O(N^2) (outer k = 1..N, inner d = 1..k testing k % d), so at N ~ 1e13 it can never run: N = 360 already takes 1.2M VM steps. The solver must (1) write a disassembler: the entry point is not at offset 0 (helper routines come first) and junk bytes sit after unconditional jumps/returns, so a linear sweep misdecodes; recursive descent is needed; (2) decompile: a warm-up loop and a 'fold' routine only touch an unused register; a decoy memory init sits next to the table; a 7-entry weight table is computed by a loop ((5i+2) xor 6) mod 9 - 3, stored mod p; p is built as 0x3B9AC000 | 0xA07 = 1e9+7; increments are done as 'subtract -1' through a helper; a stack shuffle (SWAP OVER ROT DROP) hides a plain mod; (3) recognise the result as sum over d*e <= N of d^2 * w(e) with w(e) = T[(e+3) mod 7] (a Dirichlet convolution with a non-standard periodic weight, so no textbook closed form applies) and (4) the non-obvious insight: evaluate it in O(sqrt N) by grouping e by N // e, using closed-form prefix sums of d^2 and of the periodic weight. The table has negative entries stored as p - x, which must be handled. Verification: samples.txt and running the VM for small n. Ground truth computed by the Dirichlet hyperbola method (different from the reference solution's block grouping) and checked against brute force for n < 160 and the VM on every sample.",
+  "expert_minutes": 100
+}

@@ -1,0 +1,15 @@
+{
+  "id": "cr-sim-port",
+  "category": "code-repair",
+  "difficulty": "very hard",
+  "prompt": "data/whsim is a Python port of a warehouse fulfilment simulator originally written in another language. data/SPEC.md specifies the original simulator. data/reference/ holds output of the original program: full event traces with tracing on for the small configuration with seeds 1 and 2 (small_seed1.trace, small_seed2.trace; the last line of each is the summary line), and summary lines for several configuration/seed pairs (summaries.txt). The configurations are in data/configs/. The port is run with `whsim.cli.run(config_path, seed, trace=False)`, which returns (summary line, trace lines).\n\nThe port does not reproduce the original. The original program and SPEC.md are authoritative.\n\nWhat summary line does the original simulator print for data/configs/large.json with seed 2026?\n\nGive six of its values, in this order: completed, late, rejected, breaks, lateness, checksum, as plain integers separated by commas with no blanks (for example 10,2,0,7,815,123456789).\n\nFinish your reply with one line of the form `ANSWER: <values>`.",
+  "answer": "6144,4271,2545,246,3007061,485403800934888524",
+  "check": {
+    "type": "list",
+    "abs_tol": 0,
+    "rel_tol": 0,
+    "case_sensitive": true
+  },
+  "rationale": "A 12-module discrete-event simulation port with five deviations from the spec, layered so each fix uncovers the next: (1) next32 takes the low half of next64 and (2) the arrival gap uses ln(u) instead of ln(1-u): both break the very first trace line, so fixing only one still mismatches and the agent must check the RNG and the gap formula separately against the spec; (3) same-time events rank arrivals before pick completions: traces then match for 311 (seed 1) and 240 (seed 2) lines and diverge at a tie, which must be diagnosed from the event-order section; after that both small traces and summaries match exactly, but the medium summaries still differ, with no trace to localise the cause: (4) express orders are refused when the queue is full (spec: always admitted) and (5) after a deferred break the next break is scheduled from the actual start time rather than the fixed schedule. Neither (4) nor (5) can show up in the small configuration (queue cap 200, horizon below the first break). Every one of the 31 non-empty subsets of the bug groups changes the large-run summary. Traps: stopping once the traces match; trusting that ln(u) and ln(1-u) are 'equivalent'; changing the trace format instead of the semantics. Intended path: diff traces line by line, fix RNG, gap and tie order; then audit sections 3 and 5 of the spec against the code, guided by the 'rejected' counter mismatch in the medium summaries; confirm all five medium/small summaries; run large seed 2026.",
+  "expert_minutes": 90
+}

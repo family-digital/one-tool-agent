@@ -1,0 +1,78 @@
+{
+  "id": "li-tunnel-exfil",
+  "category": "long-investigate",
+  "difficulty": "long",
+  "prompt": "Nordvik Hydrographics AS believes an outsider got into its network in February 2026 and took data out; network monitoring flagged unusual DNS traffic on 20 February. Everything the incident response team collected is in `data/` (start with `data/README.txt`). Give all times in UTC.\n\nq1. The attacker got in through a phishing e-mail. What is the Message-ID (with its angle brackets) of the copy of that e-mail that gave the attacker the credentials they then used successfully?\nq2. What is the sAMAccountName of that account as of 1 March 2026?\nq3. When did the attacker's first successful VPN session start? (`YYYY-MM-DD HH:MM:SS`)\nq4. List every public IPv4 address from which the attacker connected, or tried to connect, to the VPN, on any account.\nq5. Which internal server did the attacker log on to first after connecting to the VPN? (hostname as in the asset register)\nq6. The attacker then used a second account. Which one? (sAMAccountName)\nq7. From which file did the attacker get that account's password? Give its full path with forward slashes, e.g. `//server/share/folder/file.txt`.\nq8. How many distinct files on FS02 did the attacker successfully open for reading?\nq9. Where did the attacker stage the data before sending it out? (full path of the file, forward slashes)\nq10. What is the hostname of the machine that sent the data out?\nq11. Which registered domains (e.g. `example.com`) did the exfiltration channel use? (list)\nq12. How many bytes of the staged file reached the attacker over that channel? Count each byte once.\n\nFinish your reply with one line of the form `ANSWER: <a JSON object>` with the keys q1 ... q12.",
+  "answer": {
+    "q1": "<20260211080518.B800B2@mx.nordvik-email.example>",
+    "q2": "ihaugland",
+    "q3": "2026-02-11 22:14:38",
+    "q4": [
+      "192.0.2.105",
+      "192.0.2.13",
+      "198.51.100.147"
+    ],
+    "q5": "TS02",
+    "q6": "svc_nassync",
+    "q7": "//fs01/it$/scripts/old/nas_sync_v1.ps1",
+    "q8": 92,
+    "q9": "//fs01/scratch/gis/tmp/upd_cache.7z",
+    "q10": "WS-GIS-07",
+    "q11": [
+      "cdn-telemetry-sync.example",
+      "img-cache-relay.example"
+    ],
+    "q12": 125206
+  },
+  "check": {
+    "type": "parts",
+    "parts": {
+      "q1": {
+        "type": "exact"
+      },
+      "q2": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q3": {
+        "type": "exact"
+      },
+      "q4": {
+        "type": "set"
+      },
+      "q5": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q6": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q7": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q8": {
+        "type": "number",
+        "abs_tol": 0
+      },
+      "q9": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q10": {
+        "type": "exact",
+        "case_sensitive": false
+      },
+      "q11": {
+        "type": "set"
+      },
+      "q12": {
+        "type": "number",
+        "abs_tol": 0
+      }
+    }
+  },
+  "rationale": "Chain: the phishing wave of 11 Feb (per-recipient ?t= tokens) -> proxy POSTs tie tokens to two submitters -> Mats Odegard's password was reset at 10:42 (AD 4724 + ticket), so his credentials never worked; Ingrid Solberg's did (submitted from Wi-Fi via the transparent proxy-02), and she was renamed isolberg -> ihaugland on 16 Feb (AD 4781, LDIF keeps the old alias) -> VPN sessions from hosting space on her account (vpngw01 logs Europe/Oslo local time) -> the session's virtual IP -> first 4624 on TS02 (the same VIPs were used by staff on the mornings of 11 and 19 Feb, going to TS01/TS02) -> reads of the IT scripts share; the IR copy shows only old/nas_sync_v1.ps1 holds a plaintext password that is still valid (nas_sync.ps1 uses a DPAPI .cred whose read was denied; backup_rotate_2019.ps1 has an expired svc_backup password, and a 4625 for svc_backup from TS02 shows the failed try) -> svc_nassync reads on FS02 (the .fal format gains a session field on 18 Feb, documented only in config/fs02/smbauditd-CHANGES.txt) -> upd_cache.7z written on FS01 scratch -> read from 10.20.4.53, which DHCP shows as WS-GIS-07 after its re-image on 19 Feb (LT-SALES-22 held .53 on 17-18 Feb and the chat blames it) -> DNS TXT tunnel <b32>.<seq>.a7f3.<domain>, blocked by RPZ on ns1 and ns2 at different times, switching domains, with retransmissions; bytes = decoded chunk lengths of unique delivered (session, seq) pairs. SIEM export changes header and timestamp format on 17 Feb. Wrong answers of the main traps: q1 Mats's copy <20260211080533.304265@mx.nordvik-email.example>; q2 isolberg; q3 2026-02-11 23:14:38 (Oslo local time); q4 missing 192.0.2.13 (attempts on modegard before the first session) or adding the ShieldTunnel commercial-VPN user 198.51.100.78/198.51.100.75; q5 TS01 (VIP reuse); q6 svc_backup; q7 //fs01/it$/scripts/nas_sync.ps1 or //fs01/it$/scripts/old/backup_rotate_2019.ps1; q8 86 (svc_nassync only, missing ihaugland's reads in the 19 Feb session), 517 (all svc_nassync reads incl. the legitimate sync job), 96 (incl. denied opens), 16 (v1 parser stops making sense after the 18 Feb format change); q9 tiles_export.7z (Lars's decoy archive); q10 LT-SALES-22; q11 only one of the two domains; q12 129943 (no de-duplication of retransmissions), 125236 (incl. queries answered NXDOMAIN by RPZ), 97601 (first domain only), 125152 (ns1 only).",
+  "expert_minutes": 150
+}

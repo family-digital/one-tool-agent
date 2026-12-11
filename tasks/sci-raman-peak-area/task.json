@@ -1,0 +1,15 @@
+{
+  "id": "sci-raman-peak-area",
+  "category": "science",
+  "difficulty": "medium",
+  "prompt": "The files are in data/.\n\ndata/spectrum.csv is a Raman spectrum of a liquid sample: column raman_shift_cm-1 (cm^-1, sampled every 0.2 cm^-1) and column counts (detected photon counts at that sample; the noise is Poisson). Every Raman band of this sample has an intrinsically Lorentzian shape, but the spectrometer blurs each band with its own instrumental response, which is not Gaussian. That response was measured separately, with the same grating and detector, by recording an atomic emission line far narrower than the instrumental resolution: data/calibration_line.csv gives counts against the offset from that line's centre (cm^-1), as recorded. The Raman spectrum sits on a smooth, slowly varying fluorescence background, and bands may overlap.\n\nFind the strongest Raman band whose centre lies between 1075 and 1090 cm^-1 and determine its integrated intensity: the area under that band's own contribution to the spectrum, integral of y dx over the whole band including its wings, with y in counts (as in the counts column) and x in cm^-1. So the unit is counts*cm^-1; it is not the sum of counts over samples.\n\nYour value must be within 2.5% of the true area. Give a plain decimal number with no units.\n\nFinish your reply with one line: ANSWER: <value>",
+  "answer": "437600",
+  "check": {
+    "type": "number",
+    "abs_tol": 0,
+    "rel_tol": 0.025,
+    "case_sensitive": true
+  },
+  "rationale": "Five Lorentzian bands (one a shoulder 6.3 cm^-1 from the target, one a broad neighbour 15 cm^-1 away) convolved with an asymmetric instrument response (Gaussian core plus a one-sided exponential tail), on a curved background, Poisson noise. Area is conserved by the convolution, so the answer is the intrinsic Lorentzian area. Intended path: build the kernel from the calibration line after subtracting its flat background (about 90 counts per sample, which carries ~12% of the summed counts), model the spectrum as Lorentzians convolved with that kernel plus a low-order polynomial background, fit with Poisson weights, include the shoulder. Traps, all measured on this data (truth 437600): kernel normalised without removing the calibration background 418142 (-4.4%); pure Lorentzians ignoring the instrument 361955 (-17%); pure Gaussians 378485; symmetric Voigt (Gaussian instrument with free width) 382646 (-12.6%, reduced chi2 1.9 gives it away); shoulder missed 558855 (+28%); window integrals above a chord 107942 / 268037. The reference fit gives 434590 (-0.7%) and is stable across background degrees 2-6; across six noise realisations the correct method scatters within about -2%..0%.",
+  "expert_minutes": 40
+}

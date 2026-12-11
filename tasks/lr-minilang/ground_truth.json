@@ -1,0 +1,13 @@
+{
+ "words": "4 [\"Hello\", \"World\", \"from\", \"Brook\"] | 4 7++42+x | HWfB hwfb 87",
+ "arith": "512 -4 4 | 0.1111111111111111 0.001 2.0 | -4 -4 2 -2 | -4 2 3 | 0.30000000000000004 0.3333333333333333 2.0",
+ "ledger": "6 {\"ann\": 100.25, \"bob\": 59.5, \"cy\": 35.25} | true false | ann | 101.26|1.0 | bob |  62.18|2.7 | cy  |  35.38|0.1",
+ "queue": "3 8 4 [3, 8, 5, 4]",
+ "depth": "150 | 198 | 198 | error: stack overflow (line 2)",
+ "closures": "a:2 b:5 a:5 | 4 0;1;9;16;",
+ "literals": "yes one one half bool | [1, 1.0, true, 0, 0.0, false, nil] 7 | true false true false",
+ "rounding": "[3, 4, -3, 1, 3, 0] | 1.01 2.68 0.13 -0.13 | [  2.50] [  2.5  ] [  5.0] | [  3.50] [  3.5  ] [  7.0] | [ -2.50] [ -2.5  ] [ -5.0] | [  1.01] [  1.0  ] [ 2.01] | [  2.68] [  2.7  ] [ 5.35] | [  0.13] [  0.1  ] [ 0.25] | 1.2175 1.218",
+ "assign": "error: cannot assign to function 'helper' (line 9)",
+ "grid": "12 [8, 9, 10, 11] 7 | [1, 2, 5, 6, 9, 10] 33",
+ "inventory": "{\"bolt\": 15, \"nut\": 35, \"washer\": 7} | true false | [\"bolt\", \"nut\", \"washer\", \"BOLT\", \"NUT\"] | bolt=-04 nut=-09 washer=-02 -4 -1"
+}

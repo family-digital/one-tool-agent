@@ -1,0 +1,13 @@
+{
+  "id": "ss-slide-batch",
+  "category": "search",
+  "difficulty": "hard",
+  "prompt": "`data/puzzles.txt` holds 28 sliding-vehicle puzzles, separated by blank lines. Each puzzle is a line `puzzle N`, a line `size R C`, a line `goal A r c`, then R lines of C characters each.\n\n- `.` is an empty cell and `#` is a fixed wall.\n- Each letter is one vehicle, occupying every cell that shows that letter (letters are case-sensitive). Every vehicle is a straight line of 2 or more cells, either horizontal or vertical.\n- A vehicle moves only along its own length: horizontal vehicles left or right, vertical vehicles up or down. It cannot pass through walls or other vehicles or leave the board.\n- One move is sliding one vehicle any positive number of cells in one direction, through empty cells only.\n- A puzzle is solved when vehicle `A` covers the goal cell (row r, column c, both counted from 0 at the top-left corner).\n\nFor every puzzle, find the minimum number of moves that solves it, or -1 if it cannot be solved. Give the 28 numbers in puzzle order, separated by commas with no spaces.\n\nFinish your reply with one line of the form `ANSWER: <value>`.",
+  "answer": "28,46,28,26,45,26,29,24,28,29,28,-1,42,25,29,-1,28,-1,30,42,38,24,31,37,26,33,-1,28",
+  "check": {
+    "type": "list",
+    "case_sensitive": true
+  },
+  "rationale": "Each puzzle is the state farthest from any goal in its connected state space (computed by multi-source BFS from all goal states in the generator), so solutions are long (24-46 moves) and BFS from the start explores almost the whole component (60k-440k states). Four puzzles are unsolvable but not trivially so (no wall in A's row; the target is locked by vehicles), and proving it means exhausting components of 436k-494k states. Total ~6.4M states: a compact state encoding (one coordinate per vehicle, bitmask occupancy) runs in ~30 s here; naive grid-string states or copying boards is 10-50x slower and runs into the time and memory limits, so the agent must manage time and avoid printing search progress. Traps: one move = any distance (counting single-cell steps gives larger numbers); vehicles of length 3; walls; 'unsolvable' must be -1, and a depth cap or early give-up gives wrong -1s.",
+  "expert_minutes": 60
+}
